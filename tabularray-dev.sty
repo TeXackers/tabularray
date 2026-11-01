@@ -8861,6 +8861,25 @@
     \UseTblrLibrary { hook }
     \RequirePackage { tikz }
     \usetikzlibrary { calc }
+    \int_new:N \g__tblr_tikz_owner_level_int
+    \tl_new:N \g__tblr_tikz_owner_name_tl
+    \cs_new_protected:Npn \__tblr_tikz_save_name:
+      {
+        \tl_if_empty:NT \g__tblr_tikz_owner_name_tl
+          { \tl_gset:Ne \g__tblr_tikz_owner_name_tl { \str_use:N \g__tblr_name_str } }
+      }
+    \cs_new:Npn \__tblr_tikz_name:
+      { \tl_use:N \g__tblr_tikz_owner_name_tl }
+    \AddToTblrHook { trial/before } [ tblrlibtikz ]
+      {
+        \bool_lazy_and:nnF
+          { \tl_if_empty_p:N \g__tblr_tikz_below_code_tl }
+          { \tl_if_empty_p:N \g__tblr_tikz_above_code_tl }
+          {
+            \int_compare:nNnT { \g__tblr_tikz_owner_level_int } = { 0 }
+              { \int_gset_eq:NN \g__tblr_tikz_owner_level_int \gTblrLevelInt }
+          }
+      }
     \tikzset
       {
         tblr / cell ~ node / .style =
@@ -8891,7 +8910,7 @@
               [
                 remember ~ picture ,
                 overlay ,
-                name ~ prefix = tblr \g__tblr_name_str - ,
+                name ~ prefix = tblr \__tblr_tikz_name: - ,
                 tblr / overlay
               ]
               ##1
@@ -8906,7 +8925,7 @@
               [
                 remember ~ picture ,
                 overlay ,
-                name ~ prefix = tblr \g__tblr_name_str - ,
+                name ~ prefix = tblr \__tblr_tikz_name: - ,
                 tblr / overlay
               ]
               ##1
@@ -8915,12 +8934,13 @@
       } { }
     \cs_new_protected:Npn \__tblr_tikz_make_cell_node:
       {
+        \__tblr_tikz_save_name:
         \hbox_set:Nn \l__tblr_tikz_node_box
           {
             \begin{tikzpicture}[remember ~ picture, overlay]
               \coordinate
                 (
-                  tblr \g__tblr_name_str -
+                  tblr \__tblr_tikz_name: -
                   \int_use:N \c@rownum - \int_use:N \c@colnum -
                   single
                 )
@@ -8935,7 +8955,7 @@
                   text ~ depth = \l__tblr_cell_inner_dp_dim
                 ]
                 (
-                  tblr \g__tblr_name_str -
+                  tblr \__tblr_tikz_name: -
                   \int_use:N \c@rownum - \int_use:N \c@colnum
                 )
                 at
@@ -8962,7 +8982,7 @@
                   text ~ depth = \l__tblr_last_cell_table_dp_dim
                 ]
                 (
-                  tblr \g__tblr_name_str - table
+                  tblr \__tblr_tikz_name: - table
                 )
                 at
                 (
@@ -9087,7 +9107,7 @@
             \begin{tikzpicture}
               [
                 remember ~ picture, overlay,
-                name ~ prefix = tblr \g__tblr_name_str -
+                name ~ prefix = tblr \__tblr_tikz_name: -
               ]
               \tl_use:N \l__tblr_tikz_corner_node_code_tl
             \end{tikzpicture}
@@ -9095,34 +9115,45 @@
       }
     \AddToTblrHook { cell/after } [ tblrlibtikz ]
       {
-        \bool_lazy_and:nnF
-          { \tl_if_empty_p:N \g__tblr_tikz_below_code_tl }
-          { \tl_if_empty_p:N \g__tblr_tikz_above_code_tl }
+        \int_compare:nNnT { \gTblrLevelInt } = { \g__tblr_tikz_owner_level_int }
           {
-            \__tblr_tikz_enable_cell_node:
-            \__tblr_tikz_enable_table_node:
+            \bool_lazy_and:nnF
+              { \tl_if_empty_p:N \g__tblr_tikz_below_code_tl }
+              { \tl_if_empty_p:N \g__tblr_tikz_above_code_tl }
+              {
+                \__tblr_tikz_enable_cell_node:
+                \__tblr_tikz_enable_table_node:
+              }
           }
       }
     \AddToTblrHook { private/output/before } [ tblrlibtikz ]
       {
-        \bool_lazy_and:nnF
-          { \tl_if_empty_p:N \g__tblr_tikz_below_code_tl }
-          { \tl_if_empty_p:N \g__tblr_tikz_above_code_tl }
+        \int_compare:nNnT { \gTblrLevelInt } = { \g__tblr_tikz_owner_level_int }
           {
-            \__tblr_tikz_enable_corner_node:
-            \noindent
-            \tl_use:N \g__tblr_tikz_below_code_tl
+            \bool_lazy_and:nnF
+              { \tl_if_empty_p:N \g__tblr_tikz_below_code_tl }
+              { \tl_if_empty_p:N \g__tblr_tikz_above_code_tl }
+              {
+                \__tblr_tikz_enable_corner_node:
+                \noindent
+                \tl_use:N \g__tblr_tikz_below_code_tl
+              }
           }
       }
     \AddToTblrHook { private/output/after } [ tblrlibtikz ]
       {
-        \tl_use:N \g__tblr_tikz_above_code_tl
+        \int_compare:nNnT { \gTblrLevelInt } = { \g__tblr_tikz_owner_level_int }
+          { \tl_use:N \g__tblr_tikz_above_code_tl }
       }
     \AddToTblrHook { table/after } [ tblrlibtikz ]
       {
-        %% We clear them here since they are used several times in longtblr
-        \tl_gclear:N \g__tblr_tikz_below_code_tl
-        \tl_gclear:N \g__tblr_tikz_above_code_tl
+        \int_compare:nNnT { \gTblrLevelInt } = { \g__tblr_tikz_owner_level_int }
+          {
+            \tl_gclear:N \g__tblr_tikz_below_code_tl
+            \tl_gclear:N \g__tblr_tikz_above_code_tl
+            \tl_gclear:N \g__tblr_tikz_owner_name_tl
+            \int_gzero:N \g__tblr_tikz_owner_level_int
+          }
       }
   }
 
