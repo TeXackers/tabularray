@@ -1,4 +1,3 @@
-
 module = "tabularray"
 
 sourcefiles = {"tabularray-dev.sty"}
