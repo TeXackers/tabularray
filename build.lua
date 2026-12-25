@@ -1,6 +1,6 @@
 module = "tabularray"
 
-sourcefiles = {"tabularray.sty", "tabularray-2025.sty"}
+sourcefiles = {"tabularray.sty", "tabularray-20*.sty"}
 
 -- ship the committed manual and its source in the CTAN zip
 docfiledir = "./doc"
