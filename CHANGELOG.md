@@ -8,6 +8,7 @@ Change of ownership to TeXackers team.
 - Warning messages for out-of-bound cell spans (#418, #419)
 - Warning messages for extreme negative `rowsep` and `colsep` values (#428)
 - `xcolor` package as dependency (#645)
+- Allow rollback to version 2025 by `\usepackage{tabularray}[=v2025]`
 
 ## Changed
 
@@ -28,6 +29,7 @@ Change of ownership to TeXackers team.
 - Make `glossaries` interact with the `tabularray` measuring phase (#635)
 - Refactor `longtable` to handle manual page breaks correctly (#164, #184)
 - Fix wrong cell widths and errors when `\SetChild` is followed by a braced multiline cell (#671)
+- Select the right release for date-based rollback, such as `\usepackage{tabularray}[=2023-01-01]`
 
 # [v2025C] - 2025-11-27
 

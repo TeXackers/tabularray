@@ -1,6 +1,6 @@
 module = "tabularray"
 
-sourcefiles = {"tabularray.sty"}
+sourcefiles = {"tabularray.sty", "tabularray-2025.sty"}
 
 -- ship the committed manual and its source in the CTAN zip
 docfiledir = "./doc"
@@ -19,8 +19,8 @@ checkruns = 2
 
 lvtext = ".tex"
 
--- files for tagging
-tagfiles = {"*.sty"}
+-- files for tagging (the frozen rollback files must never be retagged)
+tagfiles = {"tabularray.sty"}
 
 uploadconfig = {
   pkg                 = "tabularray",
