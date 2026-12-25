@@ -258,7 +258,7 @@ Columns and rows are the main units of a specification, and they determine most 
   \key{bgcolor} sets the background colour of a column, row, or cell, and accepts any colour name known to \pkg{xcolor}. \key{bg} is a shorter alias, e.g.\ \vrb{bg=red} is equivalent to \vrb{bgcolor=red}. A colour name can also be supplied without the key.
 
   \begin{remark}
-    As of 2026A, \pkg{tabularray}'s \key{xcolor} library loads only \pkg{xcolor}; it no longer loads \pkg{ninecolors}. To use named colours such as \vrb{blue7}, add \vrb{\usepackage{ninecolors}} manually (\issue{643}).
+    As of 2026A, \pkg{tabularray} always loads \pkg{xcolor}, but no longer loads \pkg{ninecolors} with it. To use named colours such as \vrb{blue7}, add \vrb{\usepackage{ninecolors}} (\issue{643}), or roll back to an earlier version (\S\ref{impatient:rollback}).
   \end{remark}
 \end{entry}
 
@@ -700,7 +700,7 @@ Documents that rely on those commands therefore need to be converted.
   \end{demo}
 
   \begin{remark}
-    \pkg{tabularray} effectively replace the \code{\multicolumn} and \code{\multirow} commands used in traditional \LaTeX\ tables. As such, inappropriate use of \code{\multicolumn} and \code{\multirow} will thus raise an error. Old documents can be rolled back with \vrb{\usepackage{tabularray}[=v2021]}, though at a significant cost.
+    \pkg{tabularray} effectively replace the \code{\multicolumn} and \code{\multirow} commands used in traditional \LaTeX\ tables. As such, inappropriate use of \code{\multicolumn} and \code{\multirow} will thus raise an error. Old documents can be rolled back with \vrb{\usepackage{tabularray}[=v2021]} (\S\ref{impatient:rollback}), though at a significant cost.
   \end{remark}
 \end{entry}
 

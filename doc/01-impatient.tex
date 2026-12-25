@@ -520,3 +520,34 @@ Base\begin{borromean}{}
   Imaginary & Sinthome
 \end{borromean}Base
 \end{demo}
+
+\clearpage
+\section{Rolling Back to an Earlier Version}\label{impatient:rollback}
+Release 2026A can change how an older document looks, or stop it compiling. In particular, \pkg{ninecolors} is no longer loaded with \pkg{xcolor}, and some column widths are calculated differently. To keep such a document as it was, request an earlier version in the preamble:
+\begin{center}
+  \vrb{\usepackage{tabularray}[=v2025]}
+\end{center}
+The label goes in square brackets after the package name. Table~\ref{rollback-labels} lists the choices, each of which loads the last release of its series.
+
+\begin{table}[!hbtp]
+  \centering
+  \begin{talltblr}[
+      caption = {Labels for earlier versions},
+      label = {rollback-labels},
+    ]{
+      columns = {c},
+      row{1} = {font=\bfseries},
+      hline{1,2,Z} = {solid},
+    }
+    Label & Release loaded & Years covered \\
+    \vrb{v2025} & 2025C & 2025 \\
+    \vrb{v2024} & 2024A & 2022 to 2024 \\
+    \vrb{v2021} & 2021R & 2021 \\
+  \end{talltblr}
+\end{table}
+
+A date can replace the label: \vrb{\usepackage{tabularray}[=2023-06-30]} loads 2024A, because that series covers 2023. Any date from 1 January 2026 gives the current release, which has no label of its own.
+
+\begin{remark}
+  \vrb{[=v2025]} works only where 2026A or later is installed, and raises an error on older installations. Everyone who compiles the document therefore needs an up-to-date \pkg*{tabularray}.
+\end{remark}
