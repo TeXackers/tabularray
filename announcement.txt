@@ -1,0 +1,46 @@
+This is the first release of `tabularray` by the TeXackers team, who took over maintenance from Jianrui Lyu in 2026.
+
+## Before you upgrade
+
+Some existing documents may look different or stop compiling:
+
+- **`ninecolors` is no longer loaded automatically.** If you use colour names such as `blue7`, add `\usepackage{ninecolors}` to your preamble.
+- **Some column widths are calculated differently**, mainly in tables with `X` columns or merged cells.
+
+To keep a document as it was, load the previous version:
+
+```latex
+\usepackage{tabularray}[=v2025]
+```
+
+The `bg` and `fg` keys are now named `bgcolor` and `fgcolor`. The short names still work.
+
+## Added
+
+- `bgcolor` key for background rules (#217, #287, #595)
+- Warning messages for out-of-bound cell spans (#418, #419)
+- Warning messages for extreme negative `rowsep` and `colsep` values (#428)
+- `xcolor` package as dependency (#645)
+- Allow rollback to version 2025 by `\usepackage{tabularray}[=v2025]`
+
+## Changed
+
+- Rename `fg` and `bg` keys to `fgcolor` and `bgcolor` respectively
+- Extendable column algorithm (#210, #658)
+- Internal state-tracking variables are now local (#401)
+- `ninecolors` is no longer loaded automatically with `xcolor`; add `\usepackage{ninecolors}` to keep using its colour names (#643)
+
+## Fixed
+
+- Handling for non-existent class styles (#636)
+- Shrinking heuristics for rules and background cells (#428)
+- `belowsep` and `rightsep` values before cell content evaluation (#387, #470)
+- Gobble leading spaces inside braced cells (#590)
+- Ensure `\topskip` cancellation only applies on explicitly generated new pages (#587)
+- Limit the internal page overfill dimen to a minimum of 0pt (#587)
+- Restore original linebreak definitions when `beamerarticle` is loaded (#632)
+- Make `glossaries` interact with the `tabularray` measuring phase (#635)
+- Refactor `longtable` to handle manual page breaks correctly (#164, #184)
+- Fix wrong cell widths and errors when `\SetChild` is followed by a braced multiline cell (#671)
+- Select the right release for date-based rollback, such as `\usepackage{tabularray}[=2023-01-01]`
+
