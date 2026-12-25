@@ -2,6 +2,11 @@ module = "tabularray"
 
 sourcefiles = {"tabularray.sty"}
 
+-- ship the committed manual and its source in the CTAN zip
+docfiledir = "./doc"
+docfiles   = {"*.tex", "tblrdoc.cls"}
+pdffiles   = {"manual.pdf"}
+
 -- all files that match checksuppfiles in the supportdir are moved to build/test folder
 supportdir = "./testfiles"
 checksuppfiles  = {"regression-test.cfg"}
