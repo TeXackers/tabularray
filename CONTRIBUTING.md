@@ -2,14 +2,15 @@
 Contribution to the Manual
 --------------------------
 
-- You need to compile the manual files with LuaLaTeX,
-  because it is rather slow to compile them with XeLaTeX or PDFLaTeX.
+- The source of the manual is in the `doc` folder.
+  The main file is `tabularray.tex`, and each chapter has its own file, such as `02-inner.tex`.
 
-- The manual `tabularray.tex` is split into subfiles and put in manual folder.
-  You can compile each subfile and see the output.
+- To compile the manual, run `latexmk -pdf tabularray.tex` in the `doc` folder.
+  This uses pdfLaTeX, runs it as many times as needed and builds the index.
 
-- After editing subfiles in manual folder,
-  you need to run `texlua manual.lua` to generate `tabularray.tex` from subfiles.
+- You cannot compile a chapter file on its own.
+  To check one chapter faster, comment out the other `\input` lines in `tabularray.tex`.
+  Restore them before you commit.
 
 - Now you can create a pull request for your contribution.
 
@@ -21,5 +22,21 @@ Contribution to the Code
 
 - After editing the source code, run `l3build check` to compile test files.
 
-- Then run `texlua buildend.lua` to compare MD5 checksums for test outputs.
+- Then run `ppmcheckpdf check` to compare MD5 checksums for test outputs.
+
+
+Contributors
+------------
+We thank the following contributors of the package:
+
+- [dbitouze](https://github.com/texackers/tabularray/commits?author=dbitouze) (Denis Bitouzé)
+- [IsaacOscar](https://github.com/texackers/tabularray/commits?author=IsaacOscar) (Isaac Oscar Gariano)
+- [jasperhabicht](https://github.com/texackers/tabularray/commits?author=jasperhabicht) (Jasper Habicht)
+- [krlmlr](https://github.com/texackers/tabularray/commits?author=krlmlr) (Kirill Müller)
+- [mbertucci47](https://github.com/texackers/tabularray/commits?author=mbertucci47) (Matthew Bertucci)
+- [muzimuzhi](https://github.com/texackers/tabularray/commits?author=muzimuzhi) (Yukai Chou)
+- [pkl97](https://github.com/texackers/tabularray/commits?author=pkl97)
+- [qinglee](https://github.com/texackers/tabularray/commits?author=qinglee) (Qing Lee)
+- [SainoNamkho](https://github.com/texackers/tabularray/commits?author=SainoNamkho)
+- [Yodude2002](https://github.com/texackers/tabularray/commits?author=Yodude2002)
 

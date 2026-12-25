@@ -1,0 +1,387 @@
+% TODO: Add "new" and "updated" metadata
+\chapter{Extending \pkg{tabularray}}\label{ext}
+The previous chapters show how to typeset a table with \pkg{tabularray}. This chapter shows how to extend the package itself. Its commands can:
+\begin{itemize}
+  \item refer to parts of a table by name instead of by number (\S\ref{ext:child})
+  \item define new commands for use inside tables (\S\ref{ext:commands})
+  \item define new dash styles for rules (\S\ref{ext:dash})
+  \item change the caption, notes and other elements around a table (\S\ref{ext:templates})
+  \item record in the log how a table was built (\S\ref{ext:tracing})
+  \item store code as a library (\S\ref{ext:library}).
+\end{itemize}
+
+These commands are needed less often than the keys in the earlier chapters. They are most useful in a document with many tables, or in a package that builds tables for others.
+
+\section{Naming Parts of a Table}\label{ext:child}
+The selectors in \S\ref{inner:selectors} refer to positions by number, such as the third row, every second column or the last cell. These numbers change when the table changes: a row inserted at the top moves every row below it. A \emph{child} replaces the number with a word. It is attached to a cell, so it still refers to that cell after the table is edited. There are two kinds of child: an \emph{id} belongs to a single row, column or cell, and a \emph{class} can be shared by several.
+
+\begin{entry}[type=code, new=2025A, update=2026A]{SetChild}
+  \begin{syntax}
+    \code{\SetChild}\{\arg{key--value list}\}
+  \end{syntax}
+
+  \code{\SetChild} gives an id or a class to the cell it is written in, or to the row or column of that cell. It must be the first thing in the cell, before any text and before other table commands such as \code{\SetCell}. The inner specification can then refer to the id or class in place of a number. Both can contain only letters.
+  
+  The keys are:
+  \clearpage
+  \begin{keylist}{}
+    \kl[k]{id} & {Gives this cell an id, for use in \key{cell}} \\
+    \kl[k]{idh} & {Gives the row of this cell an id. In \key{row}, write \vrb{h} after the id, as in \vrb{Totalh}} \\
+    \kl[k]{idv} & {Gives the column of this cell an id. In \key{column}, write \vrb{v} after the id} \\
+    \kl[k]{id*} & {Sets \key{id}, \key{idh} and \key{idv} together} \\
+    \kl[k]{class} & {Adds this cell to a class, for use in \key{cell}} \\
+    \kl[k]{classh} & {Adds the row of this cell to a class. In \key{row}, write \vrb{h} after the class} \\
+    \kl[k]{classv} & {Adds the column of this cell to a class. In \key{column}, write \vrb{v} after the class} \\
+    \kl[k]{class*} & {Sets \key{class}, \key{classh} and \key{classv} together} \\
+  \end{keylist}
+
+  An \key{id} must begin with a capital letter, and a class must begin with a lowercase letter. Anything else will raise an error. If two cells have the same \key{id}, a warning is raised, and the \key{id} refers to the last one.
+
+  \begin{demo}
+\begin{tblr}{
+  colspec = {Q[l]Q[l]Q[r]}, hlines,
+  row{1} = {font=\bfseries},
+  row{galeh} = {bg=yellow!25},
+  cell{Severe} = {bg=red!70!white, fg=white, font=\bfseries},
+}
+  Area      & Wind                  & Sea \\
+  Viking    & \SetChild{classh=gale} South 7 to gale 8 & Rough \\
+  Forties   & Variable 3            & Slight \\
+  Dogger    & \SetChild{classh=gale} West 8 to storm 10 & \SetChild{id=Severe} Very high \\
+  Fisher    & Northwest 4           & Moderate
+\end{tblr}
+  \end{demo}
+
+  If the inner specification refers to an id or a class that no cell has, a warning is raised. This warning is the only sign that a selector no longer matches anything, for example after the table was edited.
+\end{entry}
+
+
+\begin{entry}[type=code, new=2025A]{NewTblrChildSelector, NewTblrChildIndexer}
+  \begin{syntax}
+    \code{\NewTblrChildSelector}\{\arg{name}\}[\oarg{number}][\oarg{default}]\{\arg{code}\} \\
+    \code{\NewTblrChildIndexer}\{\arg{name}\}[\oarg{number}][\oarg{default}]\{\arg{code}\}
+  \end{syntax}
+
+  These commands define new words for selecting rows, columns and cells, like \vrb{odd} and \vrb{Z} in \S\ref{inner:selectors}. A \emph{selector} begins with a lower-case letter and stands for a list of positions. An \emph{indexer} begins with a capital letter and stands for one position, so it can also be the start or end of a range, such as \vrb{2-Z}. Each word can be defined only once.
+
+  \meta{number} sets how many arguments the word takes (default: 0). If \meta{default} is given, the first argument is optional and is written in square brackets. All other arguments are written in braces, as in \vrb{every[2]{1}{-1}}.
+
+  The \meta{code} can read the total number of rows or columns from \code{\lTblrChildTotalInt}. It must then store its result:
+  \begin{itemize}
+    \item An indexer stores its position in \code{\lTblrChildIndexTl}.
+    \item A selector stores a comma-separated list in \code{\lTblrChildClist}. Each item is either a single number or has the form \vrb{{first}{step}{last}}, which counts from \vrb{first} to \vrb{last} in steps of \vrb{step}.
+  \end{itemize}
+
+  \begin{store}{ext:selector}
+\ExplSyntaxOn
+\NewTblrChildSelector { inner }
+  {
+    \clist_set:Ne \lTblrChildClist
+      { { 2 } { 1 } { \int_eval:n { \lTblrChildTotalInt - 1 } } }
+  }
+\NewTblrChildIndexer { M }
+  {
+    \tl_set:Ne \lTblrChildIndexTl
+      { \int_eval:n { \int_div_round:nn { \lTblrChildTotalInt + 1 } { 2 } } }
+  }
+\ExplSyntaxOff
+\begin{tblr}{
+  hlines, rowsep = 1pt,
+  row{inner} = {fgcolor=black!50},
+  row{M} = {font=\bfseries, bgcolor=yellow!25},
+}
+  Alpha \\ Beta \\ Gamma \\ Delta \\ Epsilon
+\end{tblr}
+  \end{store}
+
+  \showcode{ext:selector}
+    The selector \vrb{inner} selects every row except the first and the last. The indexer \vrb{M} selects the middle row. Both adapt to the number of rows in the table.
+  \begin{center}
+    \runcode{ext:selector}
+  \end{center}
+\end{entry}
+
+\begin{entry}[type=code]{ExpTblrChildId, ExpTblrChildClass}
+  \begin{syntax}
+    \code{\ExpTblrChildId}\{\arg{name}\} \\
+    \code{\ExpTblrChildClass}\{\arg{name}\}
+  \end{syntax}
+
+  These expandable commands give the row and column numbers of an id or a class. Use them in code that runs while the table is built, such as hooks (\S\ref{lib:hook}) or \pkg{tikz} nodes (\S\ref{lib:tikz}).
+
+  For an id set with \key{id}, \code{\ExpTblrChildId} gives the row and column numbers, each in braces. For one set with \key{idh} or \key{idv}, it gives a single number, and the argument must include the \vrb{h} or \vrb{v}. \code{\ExpTblrChildClass} gives a comma-separated list of positions in the same form.
+\end{entry}
+
+\section{Table and Content Commands}\label{ext:commands}
+Two kinds of commands work only in the table body. A \emph{table command}, such as \code{\SetCell} or \code{\hline}, changes settings: it runs once, after the inner specification is read, and prints nothing. A \emph{content command} is typeset with the cell text.
+
+\begin{entry}[type=code]{NewTblrTableCommand}
+  \begin{syntax}
+    \code{\NewTblrTableCommand}\{\arg{command}\}[\oarg{number}][\oarg{default}]\{\arg{code}\}
+  \end{syntax}
+
+  \code{\NewTblrTableCommand} defines a table command. \meta{number} sets how many arguments it takes (default: 0). If \meta{default} is given, the first argument is optional.
+
+  A cell can begin with any number of table commands, and the text after them is typeset as usual. While the \meta{code} runs, the counters \vrb{rownum} and \vrb{colnum} hold the position of the cell. The code can therefore use any command that changes the cell or its row, such as \code{\SetCell} and \code{\SetRow}. If the command already has a meaning outside tables, that meaning is restored afterwards.
+
+\begin{demo}
+\NewTblrTableCommand \Tint [1] { \SetCell{bg=#1!30} }
+\NewTblrTableCommand \Banner [1] [2]
+    { \SetCell[c=#1]{c, font=\bfseries, bg=gray!30} }
+\begin{tblr}{hlines, vlines, columns = {c, wd=2cm}}
+  \Banner[3] Traffic lights \\
+  \Tint{red} Stop & \Tint{yellow} Wait & \Tint{green} Go \\
+  \Banner Pedestrians & Cars
+\end{tblr}
+\end{demo}
+\end{entry}
+
+\begin{entry}[type=code]{NewTblrContentCommand}
+  \begin{syntax}
+    \code{\NewTblrContentCommand}\{\arg{command}\}[\oarg{number}][\oarg{default}]\{\arg{code}\}
+  \end{syntax}
+
+  \code{\NewTblrContentCommand} defines a command that is typeset inside a cell and exists only inside tables. It can therefore share its name with a command from the document or another package, without changing that command outside tables. The \pkg{diagbox} library (\S\ref{lib:diagbox}) defines its commands this way. The arguments are the same as for \code{\NewTblrTableCommand}.
+
+  \begin{demo}
+\NewTblrContentCommand \Verdict [1]
+  { \textcolor{#1!60!black}{\textbf{\MakeUppercase{#1}}} }
+\begin{tblr}{hlines, colspec = {Q[l]Q[c]}}
+  Optimism  & \Verdict{green} \\
+  Pessimism & \Verdict{red}
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\section{Dash Styles}\label{ext:dash}
+\begin{entry}[type=code]{NewTblrDashStyle}
+  \begin{syntax}
+    \code{\NewTblrDashStyle}\{\arg{name}\}\{\vrb{on }\arg{length}\vrb{ off }\arg{length}\}
+  \end{syntax}
+
+  \code{\NewTblrDashStyle} defines a new value for the key \key{dash} (\S\ref{inner:rules}). The rule repeats a dash of the first length and a gap of the second. The spaces in the second argument are required. The styles \val{dashed} and \val{dotted} are defined this way. Each style works for both horizontal and vertical rules.
+
+  \begin{demo}
+\NewTblrDashStyle {morse} {on 6pt off 1.5pt}
+\begin{tblr}{
+  hlines = {dash=morse}, vlines = {dash=dotted},
+}
+  Dash & Dot \\
+  Dot  & Dash
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\section{Templates and Styles}\label{ext:templates}
+The keys \key{note} and \key{remark} (\S\ref{outer:notes}) supply text for the foot of a table, just as \key{caption} does for the head. This section covers how that text is typeset.
+
+Each element of the head and foot has a \emph{template}, the code that lays it out, and a \emph{style}, which sets its font, colour and alignment. A theme (\S\ref{outer:themes}) applies a set of both.
+
+Templates are nested. By default, the template \vrb{lastfoot} typesets all the notes, then all the remarks. The template for the notes in turn uses smaller ones for the tag, separator and text of each note. Replacing \vrb{lastfoot} therefore changes the whole foot, while replacing \vrb{note-tag} changes only the tags.
+
+\begin{entry}[type=code]{DeclareTblrTemplate, SetTblrTemplate}
+  \begin{syntax}
+  \code{\DeclareTblrTemplate}\{\arg{element}\}\{\arg{name}\}\{\arg{code}\} \\
+  \code{\SetTblrTemplate}\{\arg{element}\}\{\arg{name}\}
+  \end{syntax}
+
+  \code{\DeclareTblrTemplate} defines a template for one element or for several elements in a comma-separated list. \code{\SetTblrTemplate} selects the template used for an element from then on. Selecting a template that has not been declared causes an error.
+
+  Two elements stand for three others each: \vrb{head} stands for \vrb{firsthead}, \vrb{middlehead} and \vrb{lasthead}, and \vrb{foot} stands for \vrb{firstfoot}, \vrb{middlefoot} and \vrb{lastfoot}.
+
+  The elements are listed below. Each has a template called \val{normal}, and any other options are given in brackets. Every element except \key{note-target} also has the template \val{empty}, which removes it.
+
+  \begin{keylist}{}
+    \kl[k]{caption} & {The whole caption (\val{plain}, \val{simple})} \\
+    \kl[k]{caption-tag} & {The word and number, such as ``Table~1''} \\
+    \kl[k]{caption-sep} & {The punctuation or space between the tag and the text} \\
+    \kl[k]{caption-text} & {The text of the caption} \\
+    \kl[k]{caption-lot} & {The entry in the list of tables} \\
+    \kl[k]{capcont} & {The caption on the later pages of a long table (\val{plain}, \val{simple})} \\
+    \kl[k]{conthead, contfoot} & {The text saying that the table continues from, or on, another page (\val{plain})} \\
+    \kl[k]{note} & {All the notes (\val{plain}, \val{inline})} \\
+    \kl[k]{note-tag, note-sep, note-text} & {The parts of a single note} \\
+    \kl[k]{note-target, note-border} & {The place in the foot that a tag in the table links to, and the frame around that link} \\
+    \kl[k]{remark} & {All the remarks (\val{plain}, \val{inline})} \\
+    \kl[k]{remark-tag, remark-sep, remark-text} & {The parts of a single remark} \\
+    \kl[k]{firsthead, middlehead, lasthead} & {Everything above the table on the first, middle and last pages} \\
+    \kl[k]{firstfoot, middlefoot, lastfoot} & {Everything below the table on the same pages} \\
+  \end{keylist}
+
+  To use a template for one table, select it in a theme. To use it for the other tables in a group, call \code{\SetTblrTemplate} outside any table. The example defines a new layout for the notes. It puts a box around each tag and uses this layout only in the second table.
+
+  \begin{demo}
+\DeclareTblrTemplate {note} {boxed}
+  {
+    \MapTblrNotes
+      {
+        \noindent
+        \fbox{\InsertTblrNoteTag}\enspace
+        \InsertTblrNoteText\par
+      }
+  }
+\begin{talltblr}[
+  note{a} = {Surveyed.}, note{b} = {Estimated.},
+]{hlines, colspec = {Q[l]Q[r]}}
+  Moose\TblrNote{a} & 1\,200 \\
+  Caribou\TblrNote{b} & 3\,400
+\end{talltblr}\quad
+\begingroup
+\SetTblrTemplate {note} {boxed}
+\begin{talltblr}[
+  note{a} = {Surveyed.}, note{b} = {Estimated.},
+]{hlines, colspec = {Q[l]Q[r]}}
+  Moose\TblrNote{a} & 1\,200 \\
+  Caribou\TblrNote{b} & 3\,400
+\end{talltblr}
+\endgroup
+  \end{demo}
+\end{entry}
+
+\clearpage
+\begin{entry}[type=code]{MapTblrNotes, MapTblrRemarks, InsertTblrText, InsertTblrMore}
+  \begin{syntax}
+    \code{\MapTblrNotes}\{\arg{code}\} \\
+    \code{\MapTblrRemarks}\{\arg{code}\} \\
+    \code{\InsertTblrText}\{\arg{key}\} \\
+    \code{\InsertTblrMore}\{\arg{key}\}
+  \end{syntax}
+  
+  Templates use these commands to get the information that was given to a table:
+  \begin{keylist}{}
+    \kl[c]{MapTblrNotes} & \code{\MapTblrNotes} runs its code once for each note, as in the example above. In the code, the tag of the note is \code{\InsertTblrNoteTag} and its text is \code{\InsertTblrNoteText}. \\
+    \kl[c]{MapTblrRemarks} & \code{\MapTblrRemarks} does the same for each remark, with \code{\InsertTblrRemarkTag} and \code{\InsertTblrRemarkText}. \\
+    \kl[c]{InsertTblrText} & \code{\InsertTblrText} gives the value of an outer key, such as \vrb{caption} or \vrb{label}. \\
+    \kl[c]{InsertTblrMore} & \code{\InsertTblrMore} gives the text stored by the key \key{more} (\S\ref{outer:notes}).
+  \end{keylist}
+  \begin{remark}
+    \code{\InsertTblrText} and \code{\InsertTblrMore} are expandable, so they can be used wherever a number or a name is needed.
+  \end{remark}
+\end{entry}
+
+\begin{entry}[type=code]{SetTblrStyle, GetTblrStyle}
+  \begin{syntax}
+    \code{\SetTblrStyle}\{\arg{element}\}\{\arg{key--value list}\} \\
+    \code{\GetTblrStyle}\{\arg{element}\}\{\arg{key}\}
+  \end{syntax}
+  
+  \code{\SetTblrStyle}, used by the theme in \S\ref{outer:themes}, sets the style of an element. Its keys are \key{halign} (\val{l}, \val{c}, \val{r} or \val{j}), \key{fgcolor} (or \key{fg}), \key{font}, \key{hang} and \key{indent}. The first three can be left out and only their values given, as in \vrb{\SetTblrStyle{note}{blue, \itshape}}. \code{\GetTblrStyle} is expandable and gives the value of one key.
+
+  \code{\UseTblrTemplate} applies the font and colour automatically. The other keys have no effect unless the template applies them with the commands below.
+
+  \begin{keylist}{}
+    \kl[c]{UseTblrFont} & {\code{\UseTblrFont}\{\meta{element}\} applies the font of the element. The other commands take the same argument} \\
+    \kl[c]{UseTblrColor} & {Applies its colour, if \pkg{xcolor} is loaded} \\
+    \kl[c]{UseTblrAlign} & {Aligns its paragraphs, using the alignment commands described below} \\
+    \kl[c]{UseTblrHang} & {Indents every line of a paragraph except the first, by the value of \key{hang}} \\
+    \kl[c]{UseTblrIndent} & {Indents the first line of a paragraph, by the value of \key{indent}} \\
+  \end{keylist}
+
+  \begin{demo}
+\NewTblrTheme{signed}{
+  \SetTblrStyle{lastfoot}{r, gray, \footnotesize\itshape}
+  \DeclareTblrTemplate{lastfoot}{default}{
+    \UseTblrAlign{lastfoot}\UseTblrFont{lastfoot}
+    \UseTblrColor{lastfoot}
+    \InsertTblrMore{source}\par
+  }
+}
+\begin{talltblr}[
+  theme = signed, more{source} = {Source: the national census.},
+]{
+  hlines, colspec = {X[l]X[r]}, width = 7cm
+}
+  Rivers & 1\,310 \\
+  Lakes  & 3\,082
+\end{talltblr}
+\end{demo}
+\end{entry}
+
+\begin{entry}[type=code]{UseTblrTemplate, ExpTblrTemplate}
+  \begin{syntax}
+    \code{\UseTblrTemplate}\{\arg{element}\}\{\arg{name}\} \\
+    \code{\ExpTblrTemplate}\{\arg{element}\}\{\arg{name}\}
+  \end{syntax}
+
+  \code{\UseTblrTemplate} typesets a template inside a group, with the font and colour from the style of its element. \val{default} stands for the template that is currently selected for the element. The templates in \pkg{tabularray} use \val{default} to call one another. Replacing the template of a small element therefore changes every element that contains it.
+
+  \code{\ExpTblrTemplate} only expands to the code of a template, without the group, font or colour. Use it where nothing is to be typeset.
+\end{entry}
+
+\begin{entry}[type=code]{TblrAlignLeft, TblrAlignCenter, TblrAlignRight, TblrAlignBoth, TblrParboxRestore}
+  \begin{syntax}
+    \code{\TblrAlignLeft}, \code{\TblrAlignCenter}, \code{\TblrAlignRight}, \code{\TblrAlignBoth}, \code{\TblrParboxRestore}
+  \end{syntax}
+
+  \code{\TblrAlignLeft}, \code{\TblrAlignCenter} and \code{\TblrAlignRight} work like \code{\raggedright}, \code{\centering} and \code{\raggedleft}. \code{\TblrAlignBoth} justifies the text. After any of these commands, \code{\\} starts a new line. Use them in a template to set its alignment, or use \code{\UseTblrAlign} to follow the \key{halign} style.
+
+  \code{\TblrParboxRestore} resets the paragraph settings to those at the start of a \code{\parbox}. \pkg{tabularray} calls it for every cell, as well as for the head and foot, so it is rarely needed. It also resets the alignment to justified, so call it before the commands above.
+\end{entry}
+
+\section{Tracing}\label{ext:tracing}
+If a table does not look as expected, tracing can help to find out why. It writes the data that \pkg{tabularray} works with to the log file, as \pkg{expl3} variables, and does not change the document.
+
+\begin{entry}[type=code]{SetTblrTracing, LogTblrTracing}
+  \begin{syntax}
+    \code{\SetTblrTracing}\{\arg{list}\} \\
+    \code{\LogTblrTracing}\{\arg{list}\}
+  \end{syntax}
+
+  \code{\SetTblrTracing} turns tracing on for each key written with \vrb{+}, and off for each key written with \vrb{-}. \val{all} and \val{none} take no sign and apply to every key.
+
+  \code{\LogTblrTracing} writes the data at the point where it is called, for those of its keys that are turned on. The keys have no sign here, as in \vrb{\LogTblrTracing{row, cell}}. It is rarely needed, because \pkg{tabularray} already logs every key except \key{theme}. Its main use is in a hook (\S\ref{lib:hook}), to see the data at another point. Outside a table, most keys raise an error.
+
+  \begin{keylist}{}
+    \kl[k]{+text, +command, +option} & {The text of the cells, the table commands removed from it, and the notes, remarks and \key{more} text} \\
+    \kl[k]{+outer, +inner, +theme} & {The outer and inner specifications, and the styles that are set} \\
+    \kl[k]{+column, +row, +cell} & {The settings stored for every column, row and cell} \\
+    \kl[k]{+hline, +vline} & {The settings stored for the horizontal and vertical rules} \\
+    \kl[k]{+colspec, +rowspec} & {The column and row specifications, before and after their types are expanded} \\
+    \kl[k]{+target, +cellspan} & {The computed column widths, and the sizes of cells that span rows or columns} \\
+    \kl[k]{+page, +step} & {The height of the page and how much of it is used, and each step as it starts} \\
+  \end{keylist}
+
+  \begin{store}{ext:tracing}
+\SetTblrTracing{+colspec, +hline}
+\begin{tblr}{colspec = {*{2}{Q[c]}}, hlines}
+  Mind & Body
+\end{tblr}
+\SetTblrTracing{none}
+  \end{store}
+
+  \showcode{ext:tracing}
+  The log then contains the settings of every rule, and the column specification before and after its types are expanded. The lines for the column specification are:
+
+  \begin{center}
+    \begin{minipage}{0.9\linewidth}
+    \ttfamily\small\raggedright
+    > \textbackslash g\_\_tblr\_expanded\_colrow\_spec\_tl=*\{2\}\{Q[c]\}. \\
+    > \textbackslash g\_\_tblr\_expanded\_colrow\_spec\_tl=Q[c]Q[c].
+    \end{minipage}
+    \end{center}
+
+  This is a quick way to see why a table has more columns than expected.
+\end{entry}
+
+\section{Writing a Library}\label{ext:library}
+\begin{entry}[type=code]{NewTblrLibrary}
+    \begin{syntax}
+\code{\NewTblrLibrary}\{\arg{name}\}\{\arg{code}\}
+\end{syntax}
+    \code{\NewTblrLibrary} stores the \meta{code} as a library. The code runs when a document first loads the library with \code{\UseTblrLibrary} (\S\ref{lib:loading}). A package can use this to offer a library that does nothing until a user asks for it. Both commands belong in the preamble, so the example is shown but not run.
+
+    The \meta{code} becomes the body of a macro, so each \texttt{\#} in it must be doubled, as in the example below.
+
+    \begin{store}{ext:library}
+\NewTblrLibrary {rules}
+  {
+    \NewTblrTableCommand \Rule [1]
+      { \SetHline[+]{-}{##1} }
+  }
+\UseTblrLibrary {rules}
+\end{store}
+
+    \showcode{ext:library}
+    After this, a cell that begins with \vrb{\Rule{dotted}} has a dotted rule above its row.
+\end{entry}

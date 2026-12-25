@@ -1,0 +1,98 @@
+\documentclass{tblrdoc}
+
+\UseTblrLibrary{
+	amsmath, booktabs, counter, diagbox, functional, html,
+	nameref, siunitx, tikz, varwidth, zref
+}
+\usetikzlibrary{patterns}
+\IgnoreSpacesOn
+\prgNewFunction \YNColour {} {
+	\intStepOneInline {1} {\arabic{rowcount}} {
+		\intStepOneInline {1} {\arabic{colcount}} {
+			\strCase {\cellGetText {##1} {####1}} {
+				{No} {\cellSetStyle {##1} {####1} {fg=red!66!magenta}}
+				{Yes} {\cellSetStyle {##1} {####1} {fg=navy!66!cyan}}
+			}
+		}
+	}
+}
+\IgnoreSpacesOff
+
+\ExplSyntaxOn
+\NewDocumentCommand \DefaultMeasure { m }
+  { \tl_set:Nn \l__tblr_inner_spec_measure_tl {#1} }
+\DefaultMeasure { hbox }
+\NewDocumentCommand \WithoutCounterLibrary { }
+  {
+    \cs_set_protected:Npn \__tblr_save_counters:n ##1 { }
+    \cs_set_protected:Npn \__tblr_restore_counters:n ##1 { }
+  }
+\ExplSyntaxOff
+
+% https://github.com/TeXackers/tabularray/issues/198
+\renewcommand\TblrOverlap[1]{#1}
+
+\begin{document}
+\frontmatter
+\pagestyle{empty}
+
+\begin{titlepage}
+  \noindent%
+  \begin{tblr}{
+      width = \textwidth,
+      measure = hbox,
+      colspec = {Q[l,wd=3.1cm]X[l]},
+      hspan = minimal,
+      hline{1} = {2pt, ruleblue},
+      hline{2,4} = {0.4pt, ruleblue},
+      hline{Z} = {2pt, ruleblue},
+      row{1} = {abovesep=8pt, belowsep=8pt, font=\small\scshape\color{darkgrey}},
+      row{2} = {abovesep=2.2cm, belowsep=2.2cm},
+      cell{1}{1} = {c=2}{},
+      cell{2}{1} = {c=2}{c},
+      row{3} = {abovesep=10pt, belowsep=10pt},
+      cell{3-Z}{1} = {font=\small\scshape\color{darkgrey}, valign=t},
+      cell{3-Z}{2} = {font=\small},
+      row{4-Z} = {abovesep=4pt, belowsep=4pt},
+    }
+    A Practitioner's Guide to Typesetting Tables  &  \\
+    {\fontsize{34}{40}\selectfont\bfseries \texttt{tabularray}\\[6pt]
+     \Large\mdseries\itshape the user guide} &  \\
+    Abstract
+      & \begin{minipage}[t]{\linewidth}\raggedright\small
+          This document is a practical guide to the \pkg{tabularray} package, which offers a flexible way to create tables in \LaTeX. For many years, \pkg{tabularray} was under Jianrui Lyu's stewardship, however, its ownership and management moved to the \TeX{}ackers organisation in early 2026. Release 2026A is the first release under the new team, and this updated guide is one such result.
+
+          \smallskip
+          The guide begins with a short list of keys and commands for readers who want to get started quickly. It then looks at the inner and outer specifications and the libraries using examples to show how each option changes the output. Of course, there are often several ways to get the same result - the examples focus on the options available, rather than suggesting an empirical best practice.
+        \end{minipage} \\
+    Release      & 2026A \\
+    Authors      & {leothelion\\[2pt]peaR-red} \\
+    Repository   & \url{https://github.com/TeXackers/tabularray} \\
+    Compiled     & \number\year-\number\month-\number\day \\
+  \end{tblr}
+\end{titlepage}
+
+\pagestyle{fancy}
+\tableofcontents
+
+\mainmatter
+\input{01-impatient.tex}
+\input{02-inner.tex}
+\input{03-outer.tex}
+\input{04-libraries.tex}
+\input{05-interfaces.tex}
+\input{06-complex.tex}
+
+\cleardoublepage
+\backmatter
+% \chapter*{Catalogue of Keys and Commands}
+% \addcontentsline{toc}{chapter}{Catalogue of Keys and Commands}
+% \markboth{Catalogue}{}
+% Every entry of this guide, in the order in which it appears. Use the index that follows to look an entry up by name.
+
+% \medskip
+% \printcatalogue
+
+\addcontentsline{toc}{chapter}{\indexname}
+\printindex
+\end{document}

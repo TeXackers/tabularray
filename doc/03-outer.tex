@@ -1,0 +1,379 @@
+\chapter{Outer Components}
+This chapter examines the \vrb{outer} specification, introduced briefly in \S\ref{impatient:outer}. It controls how a table fits into its surrounding document and is supplied as key--value pairs in the optional \oarg{outer spec} argument.
+
+The type of table determines which keys have an effect, so it is best chosen first (\S\ref{outer:types}). The keys fall into three groups:
+\begin{itemize}
+  \item \key{long}, \key{tall}, \key{baseline} and \key{expand} can be used with a plain \env{tblr}.
+  \item Keys for the head and foot, such as \key{caption} and \key{note}, need a \env{talltblr} or a \env{longtblr}, as a \env{tblr} has neither part.
+  \item \key{halign}, \key{presep} and \key{postsep} only apply to a \env{longtblr}, which is placed on the page rather than in a line of text.
+\end{itemize}
+
+\begin{remark}
+  A key that does not apply to a table will vanished into the abyss devoid of warning whatsoever. If \emph{something} (like a caption) is missing, check the table type.
+\end{remark}
+
+
+\section{Table Types}\label{outer:types}
+The three \env{tblr} environments differ in both their output and how they work.
+Specifically, \env{tblr} behaves like any other box in the text but has no head or foot. Because it is a box, it cannot break across pages.
+A \env{talltblr} is also a box, but it has a head and foot. It therefore cannot break across pages.
+Unlike the first two, a \env{longtblr} is \emph{not} a box. It has a head and foot and can break across pages.
+
+\begin{entry}[type=key, new=2021J, update={2021M}]{long, tall}
+  \begin{syntax}
+    \code{\begin{tblr}}[\key{long}]\{\arg{inner spec}\} \\
+    \code{\begin{tblr}}[\key{tall}]\{\arg{inner spec}\}
+  \end{syntax}
+
+  Passing \key{long} and \key{tall} optional arguments changes a \env{tblr} into a long (\env{longtblr}) or tall table (\env{talltblr}).
+
+  \begin{demo}
+\begin{tblr}[caption = {Can you pass the salt?}]{hlines}
+  Of course & I can
+\end{tblr}\quad
+\begin{tblr}[
+  tall,% makes it a talltblr so caption appears
+  caption = {Can you pass the salt?},
+]{
+  hlines, colspec = {X[c]X[c]}, width = 7cm,
+}
+  Of course & I can
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\section{Table Placement}\label{outer:placement}
+The age-old precarity of table placement in \LaTeX{} also applies to \pkg{tabularray}.
+This raises two questions, and the table type usually determines which one applies. For example, a long table occupies its own lines, so where should it appear on the page? For tables that share a line with the surrounding text, how should they be aligned with that text?
+\pkg{tabularray} provides the \key{halign} and \key{baseline} keys to address these questions.
+
+\begin{entry}[type=key, new=2021L]{halign, l, c, r}
+  \begin{syntax}
+    \keyval{halign}{l | c | r} \\
+    \key{l} \\
+    \key{c} \\
+    \key{r}
+  \end{syntax}
+
+  \key{halign} sets the horizontal position of a long table on the page (default: \val{c}). In fact, \key{halign} need not be supplied at all, such that \vrb{[r]} is the same as \vrb{[halign=r]}.
+
+  \begin{remark}
+    \key{halign} \emph{only} has an effect on a \env{longtblr}---\env{tblr} and \env{talltblr} will be unaffected!
+  \end{remark}
+
+  \begin{demo}
+\begin{longtblr}[l, caption={France, on the left}]{hlines, colspec={X[c]}, width=6cm}
+  Revolutionary hastiness
+\end{longtblr}
+\begin{longtblr}[caption={England, in the centre}]{hlines, colspec={X[c]}, width=6cm}
+  Utilitarian pragmatism
+\end{longtblr}
+\begin{longtblr}[r, caption={Germany, on the right}]{hlines, colspec={X[c]}, width=6cm}
+  Reflective thoroughness
+\end{longtblr}
+  \end{demo}
+\end{entry}
+
+
+\begin{entry}[type=key, new=2021G, update={2022A}]{baseline, t, T, m, M, b, B}
+  \begin{syntax}
+    \keyval{baseline}{t | T | m | M | b | B | \arg{int}}
+  \end{syntax}
+
+  \key{baseline} sets which part of the table aligns with the surrounding text (see \S\ref{inner:table}). As with \key{halign}, \key{baseline} need not be supplied at all---simply writing \vrb{[t]} is the same as \vrb{[baseline=t]}.
+
+  \begin{keylist}{}
+    \kl[v]{t} & {The top rule OR the first row's text if there is no top rule}\\
+    \kl[v]{T} & {The first row's text (always)}\\
+    \kl[v]{m} & {The precise vertical centre of the table (default)}\\
+    \kl[v]{M} & {The middle row's text OR the middle border if the number of rows is even}\\
+    \kl[v]{b} & {The bottom rule OR the last row's text if there is no bottom rule}\\
+    \kl[v]{B} & {The last row's text (always)}\\
+    \kl[v]{\arg{int}$>$\val{0}} & {The text of row \arg{int}}\\
+    \kl[v]{\code{-}\arg{int}} & {Border of \arg{int}, e.g., \val{-1} is the top border, \val{-4} is the bottom border of a 3-row table} \\
+  \end{keylist}
+
+  \begin{remark}
+    For \arg{int} values, \vrb{baseline=} must be supplied.
+  \end{remark}
+  
+  \begin{demo}
+Base%
+\begin{tblr}[t]{hlines}
+  Dawn \\ Noon \\ Dusk
+\end{tblr}\quad%
+Base%
+\begin{tblr}[m]{hlines}
+  Dawn \\ Noon \\ Dusk
+\end{tblr}\quad%
+Base%
+\begin{tblr}[B]{hlines}
+  Dawn \\ Noon \\ Dusk
+\end{tblr}
+  \end{demo}
+
+  \begin{remark}
+    \key{valign} is now an obsolete alias of \key{baseline}.
+  \end{remark}
+\end{entry}
+
+\section{Captions and Labels}\label{outer:captions}
+A caption serves several purposes: it explains the table, provides an entry in the {\scshape List of Tables}, and gives cross-references a target. These purposes can conflict. For example, wording that suits the page may be too long for a list. \pkg{tabularray} therefore uses separate keys for these purposes, and each key can be set or left out independently.
+
+\begin{entry}[type=key, new=2021L]{caption}
+  \begin{syntax}
+    \keyval{caption}{\arg{text}}
+  \end{syntax}
+  
+  Usage of \key{caption} itself is much like \code{\caption} in any float such as figure or table.
+  \env{talltblr} environment will wrap its caption to the width of the table.
+
+  \begin{demo}
+\begin{talltblr}[
+  caption = {Some long-arse description about this tight-arse table},
+]{
+  hlines, colspec = {X[c]X[c]}, width = 6.7cm,
+}
+  Moon & Luna
+\end{talltblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021L]{label}
+  \begin{syntax}
+    \keyval{label}{\arg{name} | none}
+  \end{syntax}
+
+  \key{label} sets a label for cross-referencing the table with \code{\ref}. With \val{none}, the table will not be numbered and the \vrb{table} counter will not advance. Accordingly, tag and separator before the caption text will be omitted.
+
+  \begin{demo}
+\begin{talltblr}[
+  caption = {Coffee without cream},
+  label = {outer:labelled},
+]{
+  hlines, colspec = {X[c]X[c]}, width = 6cm,
+}
+  Plain & Coffee
+\end{talltblr}\quad
+\begin{talltblr}[
+  caption = {Coffee without milk},
+  label = none,
+]{
+  hlines, colspec = {X[c]X[c]}, width = 6cm,
+}
+  Plain & Coffee
+\end{talltblr}
+
+\vspace*{\baselineskip}
+
+See Table~\ref{outer:labelled}.
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021L]{entry}
+  \begin{syntax}
+    \keyval{entry}{\arg{text} | none}
+  \end{syntax}
+
+  \key{entry} sets a short caption for the \textsc{List of Tables}, and leaves the caption above the table as it is. With \val{none}, the table is left out of the list. \vrb{{caption=text, entry=none}} is similar to \vrb{\caption[]{text}}, and \vrb{{caption=text, entry=none, label=none}} to \vrb{\caption*{text}}.
+
+  \begin{demo}
+\begin{talltblr}[
+  caption = {The longer description, which is typeset above the table},
+  entry = {The shorter caption},
+]{
+  hlines, colspec = { X[c] X[c] }, width = 10cm,
+}
+  Tide & Marea
+\end{talltblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\section{Notes and Remarks}\label{outer:notes}
+Some comments on a table are too long to fit in a cell, but are hard to connect to the table if placed in the surrounding text. Notes and remarks can be placed at the foot of the table instead.
+In \pkg{tabularray}, a \pkg{note} explains a specific part of the table, such as a single cell, while a \pkg{remark} applies to the whole table.
+
+As such, a \key{note} is tied to its place in the table by \code{\TblrNote}\{\meta{tag}\}. The foot lists every note first, then every remark, each with its \meta{tag}.
+
+\begin{entry}[type=key, new=2021L]{note, remark}
+  \begin{syntax}
+    \keysel{note}{tag}[\arg{text}] \\
+    \keysel{remark}{tag}[\arg{text}]
+  \end{syntax}
+
+  \begin{demo}
+\begin{talltblr}[
+  caption = {The family of Rostam},
+  note{a} = {Raised by the Simorgh.},
+  note{b} = {A horse.},
+  remark{Note} = {Not a happy family.},
+  remark{Source} = {Ferdowsi, \emph{Shahnameh}.},
+]{
+  hlines, colspec = {X[c]X[c]}, width = 8cm,
+}
+  Zal\TblrNote{a} & Rostam             \\
+  Sohrab          & Rakhsh\TblrNote{b}
+\end{talltblr}
+  \end{demo}
+
+  \begin{remark}
+    Currently, \code{\TblrNote} uses \code{\TblrOverlap} (the same as \code{\rlap}) to set its tag. As a result, the tag takes up no width and may overlap a neighbouring cell. To make tags take up width, redefine \code{\TblrOverlap} to typeset its argument as it is (\issue{198}).
+  \end{remark}
+\end{entry}
+
+\clearpage
+\begin{entry}[type=key, new=2021L]{more}
+  \begin{syntax}
+    \keysel{more}{name}[\arg{text}]
+  \end{syntax}
+
+  Unlike \key{note} and \key{remark}, which are typeset at the foot of the table along with their tags, \key{more} only stores its text. The text is only rendered when \code{\InsertTblrMore}\{\meta{name}\} is invoked, but the \meta{name} itself is never printed. This suits text that belongs in a place or format of its own, such as the date in the theme below.\footnote{Note that this theme replaces the whole \vrb{lastfoot} template, dropping any notes and remarks. Simply for demonstration purposes!}
+
+  \begin{demo}
+\NewTblrTheme{checked}{
+  \DeclareTblrTemplate{lastfoot}{default}{
+    Last updated: \InsertTblrMore{checked}
+  }
+}
+\begin{talltblr}[
+  theme = checked,
+  more{checked} = {\the\day-\the\month-\the\year},
+  caption = {A table with extra text in its foot},
+]{
+  hlines, colspec = {X[c]X[c]}, width = 8cm,
+}
+  Glacier & Glaciar
+\end{talltblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\section{Spacing}\label{outer:spacing}
+A table with a head or foot needs two kinds of vertical space, each with a different purpose. The space \emph{inside} the table keeps the caption and notes close to the body, while the space \emph{outside} separates the table from the text. Separate keys allow each kind of space to be adjusted without affecting the other.
+
+\begin{entry}[type=key, new=2021L]{headsep, footsep}
+  \begin{syntax}
+    \keyval{headsep}{\arg{dim}} \\
+    \keyval{footsep}{\arg{dim}}
+  \end{syntax}
+
+  \key{headsep} and \key{footsep} set the vertical space between the table body and its head and foot (default: \val{6pt} each). The two tables below have the same caption and note. Only the second has extra space, so the caption and note are clearly separated from the table.
+
+    \begin{demo}
+\begin{talltblr}[
+  caption = {The default spacing},
+  note{a} = {Rare in July.},
+]{
+  hlines, colspec = {X[c]X[c]}, width = 6cm,
+}
+  Rain\TblrNote{a} & Lluvia
+\end{talltblr}
+\quad
+\begin{talltblr}[
+  caption = {A wider spacing},
+  note{a} = {Rare in July.},
+  headsep = 18pt,
+  footsep = 18pt,
+]{
+  hlines, colspec = {X[c]X[c]}, width = 6cm,
+  }
+  Rain\TblrNote{a} & Lluvia
+\end{talltblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021L]{presep, postsep}
+  \begin{syntax}
+    \keyval{presep}{\arg{dim}} \\
+    \keyval{postsep}{\arg{dim}}
+  \end{syntax}
+
+  \key{presep} and \key{postsep} set the vertical space between a long table and the text above and below it (default: \code{1.5\bigskipamount} each). They only apply to a long table. The table below is 2\,pt from the text above it and 3\,cm from the text below it, which makes the effect of both keys easy to see.
+
+
+  \begin{demo}
+Text above the table.
+\begin{longtblr}[
+  presep = 12pt,
+  postsep = 40pt,
+  caption = {Close to the blob above},
+  ]{
+  hlines, colspec = {X[c]X[c]}, width = 8cm
+}
+  Snow & Nieve
+\end{longtblr}
+Text below the table.
+  \end{demo}
+\end{entry}
+
+\clearpage
+\section{Themes}\label{outer:themes}
+Repeating the same settings for each table can lead to differences. A theme lets you set a design once and use it by name. This makes it easier to change all tables in one place. However, you must look at the theme to see how a table will look.
+
+\begin{entry}[type=key, new=2021L]{theme}
+  \begin{syntax}
+    \keyval{theme}{\arg{name}}
+  \end{syntax}
+
+  \key{theme} applies template and style settings defined with \code{\NewTblrTheme}. This lets tables share a uniform look.
+
+  \begin{demo}
+\NewTblrTheme{fancy}{
+    \SetTblrStyle{caption-tag}{fg=red, font=\scshape}
+    \SetTblrStyle{note}{fg=blue}
+}
+\begin{talltblr}[
+  theme = fancy,
+  caption = {A table with a theme},
+  note{a} = {Common at dawn.},
+]{
+  hlines, colspec = {X[c]X[c]}, width = 6cm,
+}
+  Fog\TblrNote{a} & Niebla
+\end{talltblr}\quad
+\begin{talltblr}[
+  caption = {A table without one},
+  note{a} = {Common at dawn.},
+]{
+  hlines, colspec = {X[c]X[c]}, width = 6cm,
+}
+  Fog\TblrNote{a} & Niebla
+\end{talltblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\section{Macro Expansions}\label{outer:expand}
+Macros are a common way to reuse things in \LaTeX{}, but \pkg{tabularray} limits their use in the table body. The package splits the body into cells before it typesets anything, so a separator inside a macro goes undetected. This keeps every cell addressable by the specification, but it obliges the author to specify the macros that should be expanded first.
+
+\begin{entry}[type=key, new=2021M, update={2024A}]{expand}
+  \begin{syntax}
+    \keyval{expand}{\meta{macros}}
+  \end{syntax}
+  
+  Unlike \LaTeX's \env*{tabular}, \pkg{tabularray} \emph{must} see every \vrb{&} and \vrb{\\} to split the table body. In other words, it cannot find them inside a macro without being specified as such. Such designation is achiveable via \key{expand}, which expands each use of the given macros once, in the given order, before splitting the body.
+
+  \begin{remark}
+      Similar to other \vrb{+} variants, \key{expand+} \emph{adds} to the current list of macros (see \S\ref{inner:spacing} for the same idea applied to dimensions).
+      A table can thus add macros to those set earlier, for instance by \code{\SetTblrOuter} (\S\ref{impatient:reuse}), without discarding.
+  \end{remark}
+
+  \begin{demo}
+\newcommand*\tblrrowa{20 & 30 & 40 \\}
+\newcommand*\tblrrowb{50 & 60 & 70 \\}
+\begin{tblr}[
+  expand = \tblrrowa,
+  expand+ = \tblrrowb,
+]{hlines, colspec = {ccc}}
+  Id   & Ego    & Superego \\
+  \tblrrowa
+  \tblrrowb
+  Need & Demand & Desire
+\end{tblr}
+  \end{demo}
+
+  \begin{remark}
+    Commands defined with \code{\NewDocumentCommand} cannot be expanded this way. Commands with optional arguments can be defined with \code{\NewExpandableDocumentCommand} and expanded fully with \vrb{expand=\expanded}, protecting any fragile commands inside them with \code{\unexpanded}.
+  \end{remark}
+\end{entry}

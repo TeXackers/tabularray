@@ -1,0 +1,553 @@
+\chapter{Tabularray for the Impatient}
+This chapter is for readers who need a working table before they need a full explanation of the package. It favours speed over detail. It explains each construct only enough to make a first table and leaves the worked examples and their qualifications to later chapters.
+
+\section{Conceptualisation}\label{impatient:concept}
+Tabular typesetting in \pkg{tabularray} is divided into two components: \vrb{inner} and \vrb{outer}. The \vrb{inner} specification covers everything directly related to the table itself, including its columns and rows, and is supplied within the \arg{inner spec} argument in a key--value format.
+The \vrb{outer} specification covers the typesetting elements associated with the environment in which the table is placed and is supplied in the optional \oarg{outer spec} argument, also in a key--value format.
+
+This division allows the structure of a table to be revised without affecting its caption or notes. However, the distinction is not perfectly clear: \key{baseline} appears in both specifications, and determining where a given option belongs requires some familiarity.
+
+Based on this division, \pkg{tabularray} provides the following environments for tabular typesetting: \env{tblr,talltblr,longtblr}: a simple feature comparison of the three is shown in Table~\ref{comparison-of-tblr}.
+
+\begin{entry}[type=env]{tblr,talltblr,longtblr}
+  \begin{syntax}
+    \code{\begin{tblr}}[\oarg{outer spec}]\{\arg{inner spec}\} \\
+    \quad\ldots \\
+    \code{\end{tblr}}
+  \end{syntax}
+\end{entry}
+
+\begin{table}[!hbtp]
+  \centering
+  \begin{talltblr}[
+      caption = {Feature matrix of the \pkg{tabularray} environments},
+      label = {comparison-of-tblr},
+      entry = {Comparison of tblr, talltblr and longtblr environments},
+      note{a} = {\footnotesize Whether the environment can be placed inside a float, such as a \env*{table}.}
+    ]{
+      columns = {c},
+      row{1} = {preto={\bfseries}},
+      process = \YNColour
+    }
+    \hline
+    & Caption/label & Float\TblrNote{a} & Pagebreak \\
+    \hline
+    \env{tblr} & No & Yes & No \\
+    \env{talltblr} & Yes & Yes & No \\
+    \env{longtblr} & Yes & No & Yes \\
+    \hline
+  \end{talltblr}
+\end{table}
+
+\clearpage
+\section{The First Table}\label{impatient:first}
+Your first table needs only the package and the two specifications introduced above. With \vrb{\usepackage{tabularray}} in the preamble, the example below is complete: its caption and label go in the \oarg{outer spec}, its columns and rules in the \arg{inner spec}, and the table body contains only text.
+
+\key{colspec} gives each column a type, \key{hline} draws the rules selected by index, with \vrb{Z} as the last, and \key{row} styles the header row. The rest of this chapter lists what else each specification accepts.
+
+A cell with a line break needs a pair of braces around its text, as in \vrb{{Shah-\\ nameh}}, because \vrb{\\} otherwise ends the row. A key value that contains a comma also needs braces, i.e. \vrb{caption = {Poets and their works}}.
+
+\begin{demo}
+\begin{talltblr}[
+  caption = {Poets and their works},
+  label = {first-table},
+]{
+  colspec = {lll},
+  hline{1,2,Z} = {solid},
+  row{1} = {font=\bfseries},
+}
+  Poet     & City   & Work      \\
+  Ferdowsi & Tus    & {Shah-\\ nameh} \\
+  Rumi     & Konya  & Masnavi   \\
+  Hafez    & Shiraz & Divan
+\end{talltblr}
+\end{demo}
+
+\clearpage
+\section{Inner Specification}\label{impatient:inner}
+The inner specification accounts for most of the \pkg{tabularray} interface, so a first table depends on it far more than on its outer counterpart.
+This section is confined to the column and row keys that such a table is likely to need (see \S\ref{inner:colrow} for a detailed examination).
+
+\subsection{Column and Row Options}
+% To specify columns and rows in \pkg{tabularray}, you may use the \key{columns,rows} keys. As their names suggest, these keys apply to all columns and rows in a given \env{tblr}. In contrast, \key{column, row} keys apply to a specific column or row, which may be useful in customisation.
+
+\begin{entry}[type=key, update={2026A}]{column, columns, row, rows}
+  \begin{syntax}
+    \code{\begin{tblr}}[\oarg{outer spec}]\{ \\
+    \quad\keyval{columns}{kwargs}, \\
+    \quad\keyval{rows}{kwargs}, \ldots\\
+    \} \ldots\\
+    \code{\end{tblr}}
+  \end{syntax}
+  \begin{keylist}{}
+  \SetCell[c=2]{} \listhead{Positioning \& Dimensions\footnotemark[1]}\label{colrow:positioning} & \\
+    \kl[k]{halign} & {Horizontal alignment: \val{l, c, r, j} (Default: \val{j})} \\
+    \kl[k]{valign} & {Vertical alignment: \val{t, m, b, h, f} (Default: \val{t})} \\
+    \kl[k]{ht} & {Height of the row. \vrb{row} only} \\
+    \kl[k]{wd} & {Width of the column. \vrb{column} only} \\
+  \SetCell[c=2]{} \listhead{Colour and Font}\label{colrow:colour} & \\
+    \kl[k]{bgcolor} & {Colour of the background of the column/row} \\
+    \kl[k]{fgcolor} & {Colour of the text in the column/row} \\
+    \kl[k]{font} & {Font of the text in the column/row} \\
+    \kl[k]{mode} & {Mode in which the text will be typeset: \val{math, imath, dmath, text} (Default: \val{text}, or \val{math} when the table itself is in math mode)} \\
+    \kl[k]{\$} & {Alias to \keyval{mode}{math}} \\
+    \kl[k]{\$\$} & {Alias to \keyval{mode}{dmath}, i.e. display math mode} \\
+  \SetCell[c=2]{} \listhead{Utilities} & \\
+    \kl[k]{cmd} & {Control sequence to execute for every cell's text} \\
+    \kl[k]{preto} & {Material to insert \emph{before} the text of every cell.} \\
+    \kl[k]{appto} & {Material to insert \emph{after} the text of every cell.} \\
+  \end{keylist}
+  \begin{remark}
+    If you supply values for \key{preto, appto} in both \key{columns} and \key{rows}, the order in which they are typeset will be determined by the order in which you specify the keys. For example, \vrb{{columns={preto=+, appto=!}, rows={preto=X, appto=Z}}} will yield ``\code{X+text!Z}'', whereas \vrb{{rows={preto=X, appto=Z}, columns={preto=+, appto=!}}} will yield ``\code{+XtextZ!}''.
+  \end{remark}
+\end{entry}
+\footnotetext[1]{The values of these keys may be supplied without need to specify the key itself. For example, \vrb{{l, t, 5cm, red}} will be understood as \vrb{{halign=l, valign=t, wd=5cm, bg=red}}.}
+
+\begin{entry}[type=key]{}
+  \begin{keylist}{}
+    \SetCell[c=2]{} \listhead{Row Spacing}\label{colrow:rowspacing} & \\
+    \kl[k]{abovesep} & {Vertical space above the row (Default: \val{2pt}). \vrb{row} only} \\
+    \kl[k]{belowsep} & {Vertical space below the row (Default: \val{2pt}). \vrb{row} only} \\
+    \kl[k]{rowsep} & {Sets \key{abovesep, belowsep} to the same value at once. \vrb{row} only} \\
+    \SetCell[c=2]{} \listhead{Column Spacing}\label{colrow:colspacing} & \\
+    \kl[k]{leftsep} & {Horizontal space before the column (Default: \val{6pt}). \vrb{column} only} \\
+    \kl[k]{rightsep} & {Horizontal space after the column (Default: \val{6pt}). \vrb{column} only} \\
+    \kl[k]{colsep} & {Sets \key{leftsep, rightsep} to the same value at once. \vrb{column} only} \\
+  \end{keylist}
+  \begin{remark}
+    Every spacing key above has a variant with a \vrb{+} appended to its name: \key{abovesep+, belowsep+, rowsep+, leftsep+, rightsep+, colsep+}. A \key{+} variant \emph{adds} its value to the current one, while the plain key \emph{replaces} it i.e. \vrb{belowsep+=2pt} on a row with the default gives \val{4pt} below it. This is useful for adjusting a default without having to repeat it.
+  \end{remark}
+  \begin{remark}
+    \key{rowsep, abovesep, belowsep} and \key{colsep, leftsep, rightsep} can also be written directly in the \arg{inner spec} to apply to every row or column. The \key{+} variants cannot. \S\ref{inner:spacing} shows all of them in use.
+  \end{remark}
+\end{entry}
+
+Alternatively, \key{colspec} gives one type letter for each column, as in the preamble of \LaTeX's \env*{tabular}, and \key{rowspec} does the same for each row. \key{width} sets the width of a table with stretchable columns (Default: \code{\linewidth}). The name \key{colspec} can be left out if it is the only key in the \arg{inner spec}, so \vrb{\begin{tblr}{|l|c|r|}} is a complete opening. See \S\ref{inner:types} for details.
+
+\begin{entry}[type=key]{colspec, rowspec, width}
+  \begin{syntax}
+    \code{\begin{tblr}}[\oarg{outer spec}]\{ \\
+      \quad\keyval{colspec}{\{\meta{column types}\}}, \\
+      \quad\keyval{rowspec}{\{\meta{row types}\}}, \\
+      \quad\keyval{width}{\arg{dim}}, \ldots\\
+    \} \ldots\\
+  \code{\end{tblr}}
+  \end{syntax}
+\end{entry}
+
+\subsection{Selecting Columns and Rows}\label{impatient:selectors}
+\begin{entry}[type=key]{}
+  Keys that address part of a table, namely \key{column}, \key{row}, \key{cell}, \key{hline} and \key{vline}, select what they apply to using any of the forms below. These may be combined in a comma-separated list, e.g.\ \vrb{{row{1,3-4,Z}}}. \S\ref{inner:selectors} shows them in use.
+  \begin{keylist}{}
+    \kl[v]{2} & {A single index} \\
+    \kl[v]{2-4} & {A range of indexes} \\
+    \kl[v]{-} & {Every row or column} \\
+    \kl[v]{odd} & {Every odd index} \\
+    \kl[v]{odd[j]} & {Every odd index, starting from index \meta{j}} \\
+    \kl[v]{even} & {Every even index. \vrb{even[4]} starts from index 4} \\
+    \kl[v]{even[j]} & {Every even index, starting from index \meta{j}} \\
+    \kl[v]{every} & {\vrb{every}[\meta{step}]\{\meta{start}\}\{\meta{end}\} selects the indexes from \meta{start} to \meta{end}} \\
+    \kl[v]{U...Z} & {The last 6 indexes: \vrb{Z} is the last, \vrb{Y} the second last, and so on} \\
+  \end{keylist}
+\end{entry}
+
+\subsection{Table Commands}\label{impatient:commands}
+\begin{entry}[type=code]{SetRow, SetRows, SetColumn, SetColumns}
+  \begin{syntax}
+    \code{\SetRow}\{\meta{keys}\} \meta{cell text} \\
+    \code{\SetRows}\{\meta{keys}\}\{\meta{cell text}\} \\
+    \code{\SetColumn}\{\meta{keys}\} \meta{cell text} \\
+    \code{\SetColumns}\{\meta{keys}\}\{\meta{cell text}\}
+  \end{syntax}
+  These commands set the keys above from inside the table body, at the start of a cell. \code{\SetRow} and \code{\SetColumn} apply to the row and column of that cell, whereas \code{\SetRows, \SetColumns} apply to every row and column, as \key{rows, columns} do. See \S\ref{inner:table-commands} for details.
+\end{entry}
+
+\clearpage
+\section{The Q-type}\label{impatient:qtype}
+Traditional column types spread their features across many letters, each with its own conventions. The \vrb{Q} type brings these features together in one general form, in which a single letter and a list of options can replace the others. We introduce it here because most of the other types in \pkg{tabularray} are defined as shorthand for it (see \S\ref{inner:types} for details).
+
+% 5x4 positioning table
+\begin{store}{Q-positioning}
+\begin{tblr}{
+    colspec = {|  X[j] | X[l] | X[c] | X[r] |},
+    rowspec = {| h{5em} | t{5em} | m{5em} | b{5em} | f{5em} |}
+  }
+  {Justified head}   & {Left \\ head} & {Centre\\ head} & {Right\\ head} \\
+  {Justified top}    & {Left \\ top} & {Centre\\ top} & {Right\\ top} \\
+  {Justified middle} & {Left \\ middle} & {Centre\\ middle} & {Right\\ middle} \\
+  {Justified bottom} & {Left \\ bottom} & {Centre\\ bottom} & {Right\\ bottom} \\
+  {Justified                 \\ foot} & {Left\\ foot} & {Centre\\ foot} & {Right\\ foot}
+\end{tblr}
+\end{store}
+
+% explain
+\begin{entry}[type=code, new=2021B]{Q[ ... ]}
+  Unlike column specificationsin a typical \LaTeX, the \vrb{Q}-type in \pkg{tabularray} is a generic, flexible placeholder type. It can act as any column or row typeand accommodate a range of features, including dimensions and colouring.
+  The \vrb{Q} type takes the following \emph{optional} arguments:
+  \begin{keylist}{}
+\kl[o]{halign} & {Horizontal alignment letter (default: \val{j}, see below)} \\
+\kl[o]{valign} & {Vertical alignment letter (default: \val{t}, see below)} \\
+\end{keylist}
+
+\smallskip
+  Other keyword arguments include:
+  \begin{keylist}{}
+    \kl[k]{co} & {=\arg{num}, Stretch coefficient, used to weight the share of the available width given to the column relative to other stretchable columns (default: \val{0}, not stretchable; \val{1} for \vrb{X}). Only affects columns} \\
+    \kl[k]{wd} & {=\arg{dim}, Width of the column, \vrb{colspec} only (default: natural width)} \\
+    \kl[k]{ht} & {=\arg{dim}, Height of the row, \vrb{rowspec} only (default: natural height)} \\
+    \kl[k]{si} & {=\arg{kwargs}, pass arguments to \pkg{siunitx}'s number formatting; used internally by the \vrb{S}/\vrb{s} column types. Needs \code{\UseTblrLibrary}\vrb{{siunitx}}, \vrb{colspec} only} \\
+    \kl[k]{bgcolor} & {=\arg{colour name}, Background colour of the cell (default: none). \key{bg} is a shorter alias. A bare colour name, e.g.\ \vrb{Q[red]}, is understood as \vrb{Q[bgcolor=red]}} \\
+\end{keylist}
+
+\smallskip
+The \arg{halign} letter can be any of the following. Each also works as a standalone type, as does the stretchable \vrb{X}:
+\begin{keylist}{}
+  \kl[k]{j} & {Justified column (default), alias for \key{Q[j]}} \\
+  \kl[k]{l} & {Left-aligned column, alias for \key{Q[l]}} \\
+  \kl[k]{c} & {Centre-aligned column, alias for \key{Q[c]}} \\
+  \kl[k]{r} & {Right-aligned column, alias for \key{Q[r]}} \\
+  \kl[k]{X[\arg{halign}]} & {Stretchable column type with the specified \arg{halign} above, alias for \vrb{Q[co=1, ...]}} \\
+\end{keylist}
+
+\smallskip
+Likewise, the \arg{valign} letter can be any of the following. With a \arg{dim} in braces, each also works as a standalone type: \vrb{t{5em}} is \vrb{{Q[t,ht=5em]}} in \key{rowspec} and \vrb{{Q[t,wd=5em]}} in \key{colspec}.
+\begin{keylist}{}
+  \kl[k]{h\{\arg{dim}\}} & {``Head''-aligned: the text sits at the top edge of the row} \\
+  \kl[k]{t\{\arg{dim}\}} & {Top-aligned on the first baseline (default)} \\
+  \kl[k]{m\{\arg{dim}\}} & {Middle-aligned} \\
+  \kl[k]{b\{\arg{dim}\}} & {Bottom-aligned on the last baseline} \\
+  \kl[k]{f\{\arg{dim}\}} & {``Foot''-aligned: the text sits at the bottom edge of the row} \\
+\end{keylist}
+
+\smallskip
+Between the types, \key{colspec} and \key{rowspec} accept the following specifiers:
+\begin{keylist}{}
+  \kl[k]{|} & {Draws a rule. \vrb{|[dashed]} passes rule keys to it} \\
+  \kl[k]{>\{...\}} & {Inserts material before the text of every cell in the next column or row, like \key{preto}} \\
+  \kl[k]{<\{...\}} & {Inserts material after the text of every cell in the previous column or row, like \key{appto}} \\
+  \kl[k]{!\{...\}} & {Replaces the rule with the given text} \\
+  \kl[k]{@\{...\}} & {Does the same as \vrb{!}, and also removes the space on either side of it} \\
+  \kl[k]{*\{3\}\{...\}} & {Repeats the given types 3 times} \\
+\end{keylist}
+\end{entry}
+
+\clearpage
+The following table visualises the combinations of the above keys for the \arg{halign} and \arg{valign} arguments of the \vrb{Q} type:
+\begin{center}
+  \showdemo{Q-positioning}
+\end{center}
+
+\clearpage
+\section{Spanning Cells}\label{impatient:spanning}
+These commands concern the spanning of cells across multiple rows and/or columns. See \S\ref{inner:spanning} for details. 
+
+\begin{entry}[type=code]{SetCell, SetCells}
+  \begin{syntax}
+    \code{\SetCell}[\oarg{span spec}]\{\arg{style spec}\} \meta{cell text} \\
+    \code{\SetCells}[\oarg{span spec}]\{\arg{style spec}\} \meta{cell text}
+  \end{syntax}
+
+  \code{\SetCell} styles the cell it is placed in, and goes at the very start of the cell text. \code{\SetCells} has a global effect.
+  
+  \begin{keylist}{}
+    \kl[k]{r} & {=\arg{int}, Number of rows to span (default: 1)} \\
+    \kl[k]{c} & {=\arg{int}, Number of columns to span (default: 1)} \\
+  \end{keylist}
+  \begin{remark}
+    \arg{style spec} accepts the same keys as \key{column, row} (\S\ref{colrow:positioning}): \key{halign, valign} (and their aliases \val{l,c,r,j,t,m,b,h,f}), \key{wd}, \key{bgcolor}, \key{fgcolor} (and the aliases \key{bg, fg}), \key{font}, \key{mode} (and \key{\$,\$\$}), \key{cmd}, \key{preto}, \key{appto}.\footnotemark[4]
+  \end{remark}
+\end{entry}
+\footnotetext[4]{Unlike \key{column, row}, the per-cell \arg{style spec} does not accept \key{ht}. Row height can only be set via \key{rows, row}!}
+
+\begin{entry}[type=key]{cell, cells}
+  \begin{syntax}
+    \code{\begin{tblr}}[\oarg{outer spec}]\{ \\
+    \quad\key{cell}\{\meta{row}\}\{\meta{col}\} \code{=} \val{\arg{span spec}\arg{style spec}}, \\
+    \quad\keyval{cells}{\arg{span spec}\arg{style spec}}, \ldots\\
+    \} \ldots\\
+    \code{\end{tblr}}
+  \end{syntax}
+
+  \key{cell}\{\meta{row}\}\{\meta{col}\} is equivalent to placing \code{\SetCell} at the given \meta{row}/\meta{col}; \key{cells} is equivalent to \code{\SetCells}.
+
+  % \begin{remark}
+  %   \meta{row} and \meta{col} each accept a single index (\vrb{2}), a comma-separated list (\vrb{{1,3}}), a range (\vrb{2-4}), the keywords \vrb{odd, even}, or a wildcard \vrb{-} meaning every row/column.
+  % \end{remark}
+
+  \begin{remark}
+    A list of two-dimensional indexes may be supplied instead, as \vrb{cell{{i}{j},{i'}{j'},...}}; a range of such tuples, e.g.\ \vrb{cell{{i}{j}-{i'}{j'}}}, selects diagonally.
+  \end{remark}
+\end{entry}
+
+\begin{entry}[type=key]{hspan, vspan}
+  \begin{syntax}
+    \keyval{hspan}{default | even | minimal} \\
+    \keyval{vspan}{default | even}
+  \end{syntax}
+
+  \key{hspan} sets how a wide spanning cell shares its width among the columns it covers, and \key{vspan} how a tall one shares its height among the rows. \val{even}: shares the extra space out evenly, \val{minimal}: wraps the text of the spanning cell to the widths of its columns.
+\end{entry}
+
+\clearpage
+\section{Rules}\label{impatient:rules}
+% Rules can be declared as keys in the \arg{inner spec} or placed in the table body as commands, and one table can use both. Keys keep the design of the rules in one place, while commands remain close to the rows they separate. A border is a related but distinct concept: it is the position a rule occupies, together with the space on either side, so its keys apply whether or not any rule is drawn.
+\subsection{Inner Specifications}\label{impatient:inner-rules}
+\begin{entry}[type=key]{hlines, vlines, hline, vline}
+  \begin{syntax}
+    \code{\begin{tblr}}[\oarg{outer spec}]\{ \\
+    \quad\keyval{hlines}{\{\meta{style}\}}, \\
+    \quad\keyval{vlines}{\{\meta{style}\}}, \\
+    \quad\keysel{hline}{i}[\val{\{\meta{style}\}}], \\
+    \quad\keysel{vline}{j}[\val{\{\meta{style}\}}], \ldots \\
+    \}\quad\ldots\\
+    \code{\end{tblr}}
+  \end{syntax}
+
+  \key{hlines, vlines} draw every horizontal and vertical rule of the table and are solid if given no value. \key{hline, vline} only draw selected rules only (see \S\ref{inner:rules})
+
+  \begin{keylist}{}
+    \SetCell[c=2]{} \listhead{Style} & \\
+      \kl[k]{dash} & {Dash pattern: \val{solid, dashed, dotted} (Default: \val{solid})} \\
+      \kl[k]{wd} & {Width of the rule (Default: \val{0.4pt})} \\
+      \kl[k]{fgcolor} & {Colour of the rule} \\
+      \kl[k]{bgcolor} & {Colour of the gaps in a dashed or dotted rule} \\
+      \kl[k]{text} & {Material that replaces the rule} \\
+    \SetCell[c=2]{} \listhead{Ends of a Rule} & \\
+      \kl[k]{leftpos} & {Left end of a horizontal rule, from \val{-1} to \val{1} (Default: \val{1}, which touches every crossing rule)} \\
+      \kl[k]{rightpos} & {Right end of a horizontal rule, in the same way} \\
+      \kl[k]{abovepos} & {Top end of a vertical rule, from \val{-1} to \val{1} (Default: \val{0})} \\
+      \kl[k]{belowpos} & {Bottom end of a vertical rule, in the same way} \\
+      \kl[k]{lr} & {Sets \key{leftpos, rightpos} at once (\val{-0.8} if given no value). \key{l, r} set one end each} \\
+      \kl[k]{endpos} & {Applies \key{leftpos, rightpos} only to the 2 ends of the table} \\
+  \end{keylist}
+  % \begin{remark}
+  %   \key{fg, bg} are shorter aliases for \key{fgcolor, bgcolor}. Values of \key{dash, wd, fgcolor} can be supplied without the key, e.g.\ \vrb{{hlines = {1pt, red, dashed}}}.
+  % \end{remark}
+\end{entry}
+
+\subsection{Table Body Commands}
+\begin{entry}[type=code]{hline, cline, SetHline, SetHlines, vline, rline, SetVline, SetVlines}
+  \begin{syntax}
+    \key{\hline}[\oarg{style}] \\
+    \key{\vline}[\oarg{style}] \\
+    \key{\cline}[\oarg{style}]\{\meta{columns}\} \\
+    \key{\rline}[\oarg{style}]\{\meta{rows}\} \\
+    \key{\SetHline}[\oarg{index}]\{\meta{columns}\}\{\meta{style}\} \\
+    \key{\SetVline}[\oarg{index}]\{\meta{rows}\}\{\meta{style}\} \\
+    \key{\SetHlines}[\oarg{index}]\{\meta{columns}\}\{\meta{style}\} \\
+    \key{\SetVlines}[\oarg{index}]\{\meta{rows}\}\{\meta{style}\}
+  \end{syntax}
+  \code{\hline, \cline} go between rows and accept the style keys above in their optional argument. \code{\SetHline} at the start of a row is the same as \key{hline} for that row, and \code{\SetHlines} is the same as \key{hlines} (see \S\ref{impatient:inner-rules}). \code{\vline, \rline, \SetVline, \SetVlines} are the vertical equivalents. See the corresponding entry in \S\ref{inner:rules} for details.
+
+  \begin{demo}
+\begin{tblr}{llll}
+  \hline \\
+  Master & University & Hysteric  & Analyst    \\
+  \hline[dashed]
+  Agent  & Other      & Truth     & Production \\
+  \cline[dotted, red]{2-3}
+  Real   & Symbolic   & Imaginary & Sinthome   \\
+  \SetHline{1,4}{2pt, blue}
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\section{Borders}\label{impatient:borders}
+\begin{entry}[type=key]{hborder, vborder}
+  \begin{syntax}
+    \keysel{hborder}{i}[\{\val{\arg{keys}}\}] \\
+    \keysel{vborder}{j}[\{\val{\arg{keys}}\}]
+  \end{syntax}
+
+  \key{hborder, vborder} set the properties of a border as a whole, in place of one rule within it. Border \val{1} is above row 1 or left of column 1. See \S\ref{inner:borders} for details.
+
+  \begin{keylist}{}
+    \kl[k]{abovespace} & {Space above an \key{hborder}, i.e.\ the \key{belowsep} of the row before it} \\
+    \kl[k]{belowspace} & {Space below an \key{hborder}, i.e.\ the \key{abovesep} of the row after it} \\
+    \kl[k]{leftspace} & {Space left of a \key{vborder}, i.e.\ the \key{rightsep} of the column before it} \\
+    \kl[k]{rightspace} & {Space right of a \key{vborder}, i.e.\ the \key{leftsep} of the column after it} \\
+    \kl[k]{pagebreak} & {Page break at an \key{hborder} of a long table: \val{yes, no, auto} (Default: \val{auto})} \\
+  \end{keylist}
+
+  \begin{remark}
+    Each space key has a \vrb{+} variant (\key{abovespace+, belowspace+, leftspace+, rightspace+}) that adds to the current value, as in \S\ref{colrow:rowspacing}. The commands \code{\hborder}, \code{\vborder} set the same keys from the table body, while \code{\pagebreak} \code{\nopagebreak} are short forms of \vrb{pagebreak=yes} and \vrb{pagebreak=no}.
+  \end{remark}
+
+  \begin{demo}
+\begin{tblr}{
+  hline{1,Z} = {1pt},
+  vline{2} = {dashed},
+  hborder{2} = {belowspace=8pt},
+}
+  Rule & Exception     \\
+  \hline[dotted]
+  Law  & Transgression
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\section{Table-wide Options}\label{impatient:table}
+A few properties belong to the table as a whole and cannot be attributed to any column or row. Their keys are written directly in the \arg{inner spec}, and \S\ref{inner:table} examines them at length.
+
+\begin{entry}[type=key]{stretch, rulesep, baseline, delimiter, rowhead, rowfoot, name}
+  \begin{syntax}
+\code{\begin{tblr}}[\oarg{outer spec}]\{ \\
+\quad\keyval{stretch}{\arg{num}}, \\
+\quad\keyval{rowhead}{\arg{int}}, \\
+\quad\ldots \\
+\} \\
+\quad\ldots \\
+\code{\end{tblr}}
+\end{syntax}
+  \begin{keylist}{}
+\kl[k]{stretch} & {Scale of the strut added to every cell, which sets the least height of a row. Replaces \code{\arraystretch} (Default: \val{1})} \\
+\kl[k]{rulesep} & {Space between 2 rules drawn in the same place. Replaces \code{\doublerulesep} (Default: \val{2pt})} \\
+\kl[k]{baseline} & {Part of the table that lines up with the surrounding text: \val{t, T, m, M, b, B}, or a row number (Default: \val{m})} \\
+\kl[k]{delimiter} & {Stretching delimiters, e.g.\ \vrb{{delimiter = {left = (, right = )}}}} \\
+\kl[k]{rowhead} & {Number of first rows that repeat on every page of a long table (Default: \val{0})} \\
+\kl[k]{rowfoot} & {Number of last rows that repeat on every page of a long table (Default: \val{0})} \\
+\kl[k]{name} & {Name of the table, which the \pkg{tikz} library uses to address its nodes} \\
+\end{keylist}
+\end{entry}
+
+\clearpage
+\section{Outer Specification}\label{impatient:outer}
+The \oarg{outer spec} is optional, and most of its keys build the head and foot around a table, such as its caption and notes. A \env{tblr} has neither, so those keys only change the output of a \env{talltblr} or a \env{longtblr}. Each group below leads to a section that shows the keys in use.
+
+\begin{entry}[type=key]{}
+  \begin{syntax}
+    \code{\begin{talltblr}}[ \\
+    \quad\keyval{caption}{\arg{text}}, \\
+    \quad\keyval{label}{\arg{name}}, \\
+    \quad\keysel{note}{tag}[\arg{text}], \\
+    \quad\ldots \\
+    ]\{\arg{inner spec}\} \\
+    \quad\ldots \\
+    \code{\end{talltblr}}
+\end{syntax}
+  \begin{keylist}{}
+    \SetCell[c=2]{} \listhead{Table Type (\S\ref{outer:types})} & \\
+      \kl[k]{long} & {Makes a \env{tblr} a long table, the same as writing \env{longtblr}} \\
+      \kl[k]{tall} & {Makes a \env{tblr} a tall table, the same as writing \env{talltblr}} \\
+    \SetCell[c=2]{} \listhead{Placement (\S\ref{outer:placement})} & \\
+      \kl[k]{halign} & {Horizontal position of a long table: \val{l, c, r} (Default: \val{c})} \\
+      \kl[k]{baseline} & {Part of the table that lines up with the surrounding text, as in \S\ref{impatient:table}} \\
+    \SetCell[c=2]{} \listhead{Captions and Labels (\S\ref{outer:captions})} & \\
+      \kl[k]{caption} & {Text of the caption above the table} \\
+      \kl[k]{label} & {Label for \code{\ref}. With \val{none}, the table is left unnumbered} \\
+      \kl[k]{entry} & {Short caption for the List of Tables. With \val{none}, the table is left out of the list} \\
+  \end{keylist}
+  \begin{remark}
+    \key{halign, baseline} can be written without the key name, e.g.\ \vrb{[r]} for \vrb{[halign=r]}.
+  \end{remark}
+\end{entry}
+
+\begin{entry}[type=key]{}
+  \begin{keylist}{}
+  \SetCell[c=2]{} \listhead{Notes and Remarks (\S\ref{outer:notes})} & \\
+    \kl[k]{note} & {\keysel{note}{tag}: text in the foot, tied to a cell by \code{\TblrNote}\{\meta{tag}\}} \\
+    \kl[k]{remark} & {\keysel{remark}{tag}: text in the foot, about the table as a whole} \\
+    \kl[k]{more} & {\keysel{more}{name}: extra text for a template to pick up} \\
+  \SetCell[c=2]{} \listhead{Spacing (\S\ref{outer:spacing})} & \\
+    \kl[k]{headsep} & {Space between the head and the table body (Default: \val{6pt})} \\
+    \kl[k]{footsep} & {Space between the table body and the foot (Default: \val{6pt})} \\
+    \kl[k]{presep} & {Space between a long table and the text above it (Default: \code{1.5\bigskipamount})} \\
+    \kl[k]{postsep} & {Space between a long table and the text below it (Default: \code{1.5\bigskipamount})} \\
+  \SetCell[c=2]{} \listhead{Themes and Macros (\S\ref{outer:themes}, \S\ref{outer:expand})} & \\
+    \kl[k]{theme} & {Name of a set of template and style settings defined with \code{\NewTblrTheme}} \\
+    \kl[k]{expand} & {Macros to expand before the table body is split into cells, which any macro containing \vrb{&} or \vrb{\\} needs. \key{expand+} adds to the current list instead of replacing it} \\
+  \end{keylist}
+\end{entry}
+
+\begin{demo}
+\begin{talltblr}[
+  caption = {A table with notes},
+  note{a} = {Impossible.},
+  note{b} = {Enjoy.},
+  remark{Source} = {Lacan, \emph{Le sinthome}.},
+  ]{
+  hlines, colspec = {X[c]X[c]}, width = 8cm,
+  }
+  Real\TblrNote{a} & Symbolic             \\
+  Imaginary        & Sinthome\TblrNote{b}
+\end{talltblr}
+\end{demo}
+
+\clearpage
+\section{Libraries}\label{impatient:libraries}
+Support for other packages is kept out of the core of \pkg{tabularray}, so a feature such as the rules of \pkg{booktabs} has to be requested by name. Several libraries act on every table once loaded, which makes it prudent to load only those a document uses.
+
+\begin{entry}[type=code]{UseTblrLibrary}
+  \begin{syntax}
+  \code{\UseTblrLibrary}\{\arg{library list}\}
+  \end{syntax}
+
+  \code{\UseTblrLibrary} loads one or more libraries, given as a comma-separated list, and belongs in the preamble. Some commonly used ones are shown below (see \S\ref{lib:loading} for a full list).
+
+  \begin{keylist}{}
+    \kl[p]{amsmath} & {Math environments built on \env{tblr}, such as \env{+array} and \env{+bmatrix}} \\
+    \kl[p]{booktabs} & {The rules \code{\toprule, \midrule, \cmidrule, \bottomrule}, and the environment \env{booktabs}} \\
+    \kl[p]{functional} & {Functions in specifications, and the keys \key{evaluate, process}} \\
+    \kl[p]{siunitx} & {The column types \vrb{S} and \vrb{s}, for numbers and units} \\
+    \kl[p]{varwidth} & {The key \key{measure}, for vertical material in cells} \\
+  \end{keylist}
+\end{entry}
+
+\clearpage
+\section{Reusing a Design}\label{impatient:reuse}
+Repeating a specification across a document is tedious and can lead to errors, so \pkg{tabularray} allows it to be declared once. The commands below change the defaults of an environment or define a new environment with its own defaults.
+
+\begin{entry}[type=code]{SetTblrInner, SetTblrOuter, NewTblrEnviron}
+  \begin{syntax}
+\code{\SetTblrInner}[\oarg{environments}]\{\arg{inner spec}\} \\
+\code{\SetTblrOuter}[\oarg{environments}]\{\arg{outer spec}\} \\
+\code{\NewTblrEnviron}\{\arg{name}\}
+\end{syntax}
+  \code{\SetTblrInner, \SetTblrOuter} add to the default specifications of every table created afterwards. Each environment has its own defaults, so they apply to \env{tblr} unless \oarg{environments} names others: \vrb{\SetTblrInner[tblr, longtblr]{rowsep=0pt}} leaves a \env{talltblr} unchanged. \code{\NewTblrEnviron} defines a new environment, which takes the same arguments as \env{tblr}.
+  \begin{remark}
+    New column and row types are defined with \code{\NewTblrColumnType} and its relatives (\S\ref{inner:types}), and new themes with \code{\NewTblrTheme} (\S\ref{outer:themes}).
+  \end{remark}
+\end{entry}
+
+\begin{demo}
+\NewTblrEnviron{borromean}
+\SetTblrInner[borromean]{hlines, vlines, columns = {c}}
+\SetTblrOuter[borromean]{baseline=T}
+Base\begin{borromean}{}
+  Real      & Symbolic \\
+  Imaginary & Sinthome
+\end{borromean}Base
+\end{demo}
+
+\clearpage
+\section{Rolling Back to an Earlier Version}\label{impatient:rollback}
+Release 2026A can change how an older document looks, or stop it compiling. In particular, \pkg{ninecolors} is no longer loaded with \pkg{xcolor}, and some column widths are calculated differently. To keep such a document as it was, request an earlier version in the preamble:
+\begin{center}
+  \vrb{\usepackage{tabularray}[=v2025]}
+\end{center}
+The label goes in square brackets after the package name. Table~\ref{rollback-labels} lists the choices, each of which loads the last release of its series.
+
+\begin{table}[!hbtp]
+  \centering
+  \begin{talltblr}[
+      caption = {Labels for earlier versions},
+      label = {rollback-labels},
+    ]{
+      columns = {c},
+      row{1} = {font=\bfseries},
+      hline{1,2,Z} = {solid},
+    }
+    Label & Release loaded & Years covered \\
+    \vrb{v2025} & 2025C & 2025 \\
+    \vrb{v2024} & 2024A & 2022 to 2024 \\
+    \vrb{v2021} & 2021R & 2021 \\
+  \end{talltblr}
+\end{table}
+
+A date can replace the label: \vrb{\usepackage{tabularray}[=2023-06-30]} loads 2024A, because that series covers 2023. Any date from 1 January 2026 gives the current release, which has no label of its own.
+
+\begin{remark}
+  \vrb{[=v2025]} works only where 2026A or later is installed, and raises an error on older installations. Everyone who compiles the document therefore needs an up-to-date \pkg*{tabularray}.
+\end{remark}

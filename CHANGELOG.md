@@ -1,5 +1,35 @@
-All notable changes to this package will be documented here.
-The format is based on [Keep a Changelog](https://keepachangelog.com).
+# [v2026A] - 2026-12-26
+
+Change of ownership to TeXackers team.
+
+## Added
+
+- `bgcolor` key for background rules (#217, #287, #595)
+- Warning messages for out-of-bound cell spans (#418, #419)
+- Warning messages for extreme negative `rowsep` and `colsep` values (#428)
+- `xcolor` package as dependency (#645)
+- Allow rollback to version 2025 by `\usepackage{tabularray}[=v2025]`
+
+## Changed
+
+- Rename `fg` and `bg` keys to `fgcolor` and `bgcolor` respectively
+- Extendable column algorithm (#210, #658)
+- Internal state-tracking variables are now local (#401)
+- `ninecolors` is no longer loaded automatically with `xcolor`; add `\usepackage{ninecolors}` to keep using its colour names (#643)
+
+## Fixed
+
+- Handling for non-existent class styles (#636)
+- Shrinking heuristics for rules and background cells (#428)
+- `belowsep` and `rightsep` values before cell content evaluation (#387, #470)
+- Gobble leading spaces inside braced cells (#590)
+- Ensure `\topskip` cancellation only applies on explicitly generated new pages (#587)
+- Limit the internal page overfill dimen to a minimum of 0pt (#587)
+- Restore original linebreak definitions when `beamerarticle` is loaded (#632)
+- Make `glossaries` interact with the `tabularray` measuring phase (#635)
+- Refactor `longtable` to handle manual page breaks correctly (#164, #184)
+- Fix wrong cell widths and errors when `\SetChild` is followed by a braced multiline cell (#671)
+- Select the right release for date-based rollback, such as `\usepackage{tabularray}[=2023-01-01]`
 
 # [v2025C] - 2025-11-27
 
@@ -384,69 +414,70 @@ The format is based on [Keep a Changelog](https://keepachangelog.com).
 
 - First public release
 
-[#22]: https://github.com/lvjr/tabularray/issues/22
-[#29]: https://github.com/lvjr/tabularray/issues/29
-[#102]: https://github.com/lvjr/tabularray/issues/102
-[#106]: https://github.com/lvjr/tabularray/issues/106
-[#172]: https://github.com/lvjr/tabularray/issues/172
-[#179]: https://github.com/lvjr/tabularray/issues/179
-[#197]: https://github.com/lvjr/tabularray/issues/197
-[#249]: https://github.com/lvjr/tabularray/issues/249
-[#270]: https://github.com/lvjr/tabularray/issues/270
-[#282]: https://github.com/lvjr/tabularray/issues/282
-[#303]: https://github.com/lvjr/tabularray/issues/303
-[#305]: https://github.com/lvjr/tabularray/issues/305
-[#381]: https://github.com/lvjr/tabularray/issues/381
-[#385]: https://github.com/lvjr/tabularray/pull/385
-[#421]: https://github.com/lvjr/tabularray/issues/421
-[#442]: https://github.com/lvjr/tabularray/issues/442
-[#443]: https://github.com/lvjr/tabularray/pull/443
-[#445]: https://github.com/lvjr/tabularray/issues/445
-[#469]: https://github.com/lvjr/tabularray/issues/469
-[#476]: https://github.com/lvjr/tabularray/issues/476
-[#480]: https://github.com/lvjr/tabularray/issues/480
-[#490]: https://github.com/lvjr/tabularray/issues/490
-[#491]: https://github.com/lvjr/tabularray/issues/491
-[#492]: https://github.com/lvjr/tabularray/issues/492
-[#497]: https://github.com/lvjr/tabularray/pull/497
-[#501]: https://github.com/lvjr/tabularray/issues/501
-[#509]: https://github.com/lvjr/tabularray/pull/509
-[#517]: https://github.com/lvjr/tabularray/pull/517
-[#526]: https://github.com/lvjr/tabularray/issues/526
-[#527]: https://github.com/lvjr/tabularray/issues/527
-[#530]: https://github.com/lvjr/tabularray/issues/530
-[#532]: https://github.com/lvjr/tabularray/issues/532
-[#540]: https://github.com/lvjr/tabularray/issues/540
-[#541]: https://github.com/lvjr/tabularray/issues/541
-[#547]: https://github.com/lvjr/tabularray/issues/547
-[#549]: https://github.com/lvjr/tabularray/issues/549
-[#552]: https://github.com/lvjr/tabularray/issues/552
-[#553]: https://github.com/lvjr/tabularray/issues/553
-[#560]: https://github.com/lvjr/tabularray/issues/560
-[#563]: https://github.com/lvjr/tabularray/issues/563
-[#574]: https://github.com/lvjr/tabularray/issues/574
-[#575]: https://github.com/lvjr/tabularray/issues/575
-[#576]: https://github.com/lvjr/tabularray/issues/576
-[#577]: https://github.com/lvjr/tabularray/issues/577
-[#578]: https://github.com/lvjr/tabularray/issues/578
-[#579]: https://github.com/lvjr/tabularray/issues/579
-[#580]: https://github.com/lvjr/tabularray/issues/580
-[#618]: https://github.com/lvjr/tabularray/issues/618
+[#22]: https://github.com/TeXackers/tabularray/issues/22
+[#29]: https://github.com/TeXackers/tabularray/issues/29
+[#102]: https://github.com/TeXackers/tabularray/issues/102
+[#106]: https://github.com/TeXackers/tabularray/issues/106
+[#172]: https://github.com/TeXackers/tabularray/issues/172
+[#179]: https://github.com/TeXackers/tabularray/issues/179
+[#197]: https://github.com/TeXackers/tabularray/issues/197
+[#249]: https://github.com/TeXackers/tabularray/issues/249
+[#270]: https://github.com/TeXackers/tabularray/issues/270
+[#282]: https://github.com/TeXackers/tabularray/issues/282
+[#303]: https://github.com/TeXackers/tabularray/issues/303
+[#305]: https://github.com/TeXackers/tabularray/issues/305
+[#381]: https://github.com/TeXackers/tabularray/issues/381
+[#385]: https://github.com/TeXackers/tabularray/pull/385
+[#421]: https://github.com/TeXackers/tabularray/issues/421
+[#442]: https://github.com/TeXackers/tabularray/issues/442
+[#443]: https://github.com/TeXackers/tabularray/pull/443
+[#445]: https://github.com/TeXackers/tabularray/issues/445
+[#469]: https://github.com/TeXackers/tabularray/issues/469
+[#476]: https://github.com/TeXackers/tabularray/issues/476
+[#480]: https://github.com/TeXackers/tabularray/issues/480
+[#490]: https://github.com/TeXackers/tabularray/issues/490
+[#491]: https://github.com/TeXackers/tabularray/issues/491
+[#492]: https://github.com/TeXackers/tabularray/issues/492
+[#497]: https://github.com/TeXackers/tabularray/pull/497
+[#501]: https://github.com/TeXackers/tabularray/issues/501
+[#509]: https://github.com/TeXackers/tabularray/pull/509
+[#517]: https://github.com/TeXackers/tabularray/pull/517
+[#526]: https://github.com/TeXackers/tabularray/issues/526
+[#527]: https://github.com/TeXackers/tabularray/issues/527
+[#530]: https://github.com/TeXackers/tabularray/issues/530
+[#532]: https://github.com/TeXackers/tabularray/issues/532
+[#540]: https://github.com/TeXackers/tabularray/issues/540
+[#541]: https://github.com/TeXackers/tabularray/issues/541
+[#547]: https://github.com/TeXackers/tabularray/issues/547
+[#549]: https://github.com/TeXackers/tabularray/issues/549
+[#552]: https://github.com/TeXackers/tabularray/issues/552
+[#553]: https://github.com/TeXackers/tabularray/issues/553
+[#560]: https://github.com/TeXackers/tabularray/issues/560
+[#563]: https://github.com/TeXackers/tabularray/issues/563
+[#574]: https://github.com/TeXackers/tabularray/issues/574
+[#575]: https://github.com/TeXackers/tabularray/issues/575
+[#576]: https://github.com/TeXackers/tabularray/issues/576
+[#577]: https://github.com/TeXackers/tabularray/issues/577
+[#578]: https://github.com/TeXackers/tabularray/issues/578
+[#579]: https://github.com/TeXackers/tabularray/issues/579
+[#580]: https://github.com/TeXackers/tabularray/issues/580
+[#618]: https://github.com/TeXackers/tabularray/issues/618
 
-[Unreleased]: https://github.com/lvjr/tabularray/compare/2025B...HEAD
-[v2025B]: https://github.com/lvjr/tabularray/compare/2025A...2025B
-[v2025A]: https://github.com/lvjr/tabularray/compare/2024A...2025A
-[v2024A]: https://github.com/lvjr/tabularray/compare/2023A...2024A
-[v2023A]: https://github.com/lvjr/tabularray/compare/2022D...2023A
-[v2022D]: https://github.com/lvjr/tabularray/compare/2022C...2022D
-[v2022C]: https://github.com/lvjr/tabularray/compare/2022B...2022C
-[v2022B]: https://github.com/lvjr/tabularray/compare/2022A...2022B
-[v2022A]: https://github.com/lvjr/tabularray/compare/2021Q...2022A
-[v2021Q]: https://github.com/lvjr/tabularray/compare/2021P...2021Q
-[v2021P]: https://github.com/lvjr/tabularray/compare/2021N...2021P
-[v2021N]: https://github.com/lvjr/tabularray/compare/2021M...2021N
-[v2021M]: https://github.com/lvjr/tabularray/compare/2021L...2021M
-[v2021L]: https://github.com/lvjr/tabularray/compare/2021K...2021L
-[v2021K]: https://github.com/lvjr/tabularray/compare/2021J...2021K
-[v2021J]: https://github.com/lvjr/tabularray/compare/2021H...2021J
-[v2021H]: https://github.com/lvjr/tabularray/compare/2021G...2021H
+[v2026A]: https://github.com/TeXackers/tabularray/compare/2025C...2026A
+[v2025C]: https://github.com/TeXackers/tabularray/compare/2025B...2025C
+[v2025B]: https://github.com/TeXackers/tabularray/compare/2025A...2025B
+[v2025A]: https://github.com/TeXackers/tabularray/compare/2024A...2025A
+[v2024A]: https://github.com/TeXackers/tabularray/compare/2023A...2024A
+[v2023A]: https://github.com/TeXackers/tabularray/compare/2022D...2023A
+[v2022D]: https://github.com/TeXackers/tabularray/compare/2022C...2022D
+[v2022C]: https://github.com/TeXackers/tabularray/compare/2022B...2022C
+[v2022B]: https://github.com/TeXackers/tabularray/compare/2022A...2022B
+[v2022A]: https://github.com/TeXackers/tabularray/compare/2021Q...2022A
+[v2021Q]: https://github.com/TeXackers/tabularray/compare/2021P...2021Q
+[v2021P]: https://github.com/TeXackers/tabularray/compare/2021N...2021P
+[v2021N]: https://github.com/TeXackers/tabularray/compare/2021M...2021N
+[v2021M]: https://github.com/TeXackers/tabularray/compare/2021L...2021M
+[v2021L]: https://github.com/TeXackers/tabularray/compare/2021K...2021L
+[v2021K]: https://github.com/TeXackers/tabularray/compare/2021J...2021K
+[v2021J]: https://github.com/TeXackers/tabularray/compare/2021H...2021J
+[v2021H]: https://github.com/TeXackers/tabularray/compare/2021G...2021H

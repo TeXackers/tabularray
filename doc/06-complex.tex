@@ -1,0 +1,162 @@
+\chapter{Worked Examples}\label{complex}
+The earlier chapters show one option at a time, with a table small enough to hold in the mind. But real tables are rarely like this: they are computed from data, share a design across a document or need their parts to work together. In these cases, most of the code is not the table itself.
+This chapter shows how the commands from the previous chapter are used together.
+
+\section{Heatmap with Row Totals}\label{complex:rain}
+A heat map colours cells by their values. If this is done by hand, it must be repeated whenever the data change. Here, the key \key{process} (\S\ref{lib:functional}) runs a function that reads the numbers and chooses the colours. It also writes the total of each row in the last column, which is empty in the source.
+
+The table shows the rainfall in 4 cities over 4 months. The header cell of the last column adds that column to the class \val{sum} (\S\ref{ext:child}), so \vrb{column{sumv}} can style it without its number.
+
+\begin{store}{complex:rain}
+\IgnoreSpacesOn
+\prgNewFunction \rainfall {} {
+  \intStepOneInline {2} {\arabic{rowcount}} {
+    \intZero \lTmpbInt
+    \intStepOneInline {2} {\arabic{colcount}-1} {
+      \intSet \lTmpaInt {\cellGetText {##1} {####1}}
+      \intAdd \lTmpbInt {\lTmpaInt}
+      \intCompareTF {\lTmpaInt} < {25}
+        { \cellSetStyle {##1} {####1} {bg=blue!5} }
+        {
+          \intCompareTF {\lTmpaInt} < {100}
+            { \cellSetStyle {##1} {####1} {bg=blue!20} }
+            {
+              \intCompareTF {\lTmpaInt} < {200}
+                { \cellSetStyle {##1} {####1} {bg=blue!40} }
+                { \cellSetStyle {##1} {####1} {bg=blue!65, fg=white} }
+            }
+        }
+    }
+    \cellSetText {##1} {\expWhole{\arabic{colcount}}} {\intUse\lTmpbInt}
+  }
+}
+\IgnoreSpacesOff
+\NewTblrTheme{rain}{
+  \SetTblrStyle{remark}{\footnotesize\itshape}
+}
+\begin{talltblr}[
+    theme = rain, caption = {Rainfall in 4 months, in mm},
+    remark{Source} = {Invented for this guide.},
+  ]{
+    colspec = {Q[l]*{4}{Q[r,wd=1.2cm]}Q[r,wd=1.4cm]},
+    hlines = {gray}, process = \rainfall,
+    row{1} = {font=\bfseries}, column{1} = {font=\bfseries},
+    column{sumv} = {font=\bfseries, bg=gray!15},
+  }
+    City         & Jan & Apr & Jul & Oct & \SetChild{classv=sum} Total \\
+    Bergen       & 190 & 120 & 120 & 240 & \\
+    Cairo        &   5 &   3 &   0 &   2 & \\
+    Manila       &  20 &  30 & 420 & 180 & \\
+    Lima         &  80 &  60 &  50 &  90 &
+\end{talltblr}
+\end{store}
+
+\showcode{complex:rain}
+\begin{center}
+    \runcode{complex:rain}
+\end{center}
+
+
+\section{Generated Calendar}\label{complex:calendar}
+The numbers in a calendar follow from the weekday of the first and the length of the month, so they need not be typed. With the key \key{evaluate} (\S\ref{lib:functional}), a function can write the rows of a table, including the separators and any table commands.
+
+The function \code{\calendar} takes the column in which the month starts, the number of days and the day to mark. It leaves the cells before the first day empty and starts a new row after every 7 cells. It also writes \vrb{\SetChild{id=Today}} in the marked cell, so that \vrb{cell{Today}} can style it. For another month, only the 3 arguments change.
+
+\begin{store}{complex:calendar}
+\IgnoreSpacesOn
+\prgNewFunction \calendar {m m m} {
+  \tlSet \lTmpaTl {}
+  \intZero \lTmpbInt
+  \intStepOneInline {1} {#1 + #2 - 1} {
+    \intCompareTF {##1} < {#1}
+      { }
+      {
+        \intCompareTF {##1 - #1 + 1} = {#3}
+          { \tlPutRight \lTmpaTl {\SetChild{id=Today} } }
+          { }
+        \tlPutRight \lTmpaTl {\intEval{##1 - #1 + 1}}
+      }
+    \intCompareTF {##1} = {#1 + #2 - 1}
+      { }
+      {
+        \intAdd \lTmpbInt {1}
+        \intCompareTF {\lTmpbInt} = {7}
+          { \tlPutRight \lTmpaTl {\\} \intZero \lTmpbInt }
+          { \tlPutRight \lTmpaTl {&} }
+      }
+  }
+  \tlUse \lTmpaTl
+}
+\IgnoreSpacesOff
+\begin{tblr}[evaluate=\calendar]{
+  colspec = {*{7}{Q[c,wd=0.9cm]}}, hlines = {gray},
+  row{1} = {font=\bfseries},
+  column{6-7} = {fgcolor=red!60!black},
+  cell{Today} = {bgcolor=yellow!50, font=\bfseries},
+}
+  Mo & Tu & We & Th & Fr & Sa & Su \\
+  \calendar{7}{30}{2}
+\end{tblr}
+\end{store}
+
+\showcode{complex:calendar}
+\begin{center}
+  \runcode{complex:calendar}
+\end{center}
+
+\clearpage
+\section[Ledger]{Ledger with Shared Design}\label{complex:ledger}
+When a document has many financial tables, they should look alike. This example keeps the whole design in the preamble, so that it is written once and each table contains little more than its figures.
+
+The preamble defines:
+\begin{itemize}
+  \item a dash style for the rule above a subtotal (\S\ref{ext:dash}), and a column type for amounts (\S\ref{inner:types})
+  \item the content command \code{\Owed} for amounts that are owed, and the table commands \code{\Subtotal} and \code{\Total}, which style the row they are written in (\S\ref{ext:commands})
+  \item a theme for the caption and the remark (\S\ref{outer:themes})
+  \item the environment \env{ledger}, which uses the column type and the theme by default.
+\end{itemize}
+
+\begin{store}{complex:ledger}
+\NewTblrDashStyle{hair}{on 1pt off 1pt}
+\NewTblrColumnType{M}{Q[r, wd=2.2cm]}
+\NewTblrContentCommand \Owed [1] {\textcolor{red!60!black}{(#1)}}
+\NewTblrTableCommand \Subtotal {
+  \SetRow{font=\itshape}
+  \SetHline[+]{-}{dash=hair}
+}
+\NewTblrTableCommand \Total {
+  \SetRow{font=\bfseries, bg=gray!15}
+  \SetHline[+]{-}{solid, wd=1pt}
+}
+\NewTblrTheme{ledger}{
+  \SetTblrStyle{caption}{font=\scshape}
+  \SetTblrStyle{remark}{r, \footnotesize\itshape}
+  \DeclareTblrTemplate{caption-sep}{dash}{\,---\,}
+  \SetTblrTemplate{caption-sep}{dash}
+}
+\NewTblrEnviron{ledger}
+\SetTblrOuter[ledger]{tall, theme=ledger}
+\SetTblrInner[ledger]{
+  colspec = {Q[l,co=1]MM}, rowsep = 2pt,
+  hline{1,Z} = {solid},
+  row{1} = {font=\bfseries, abovesep=3pt},
+}
+
+\begin{ledger}[
+    caption = {Accounts}, remark{Note} = {Figures in thousands of dollars.},
+  ]{}
+    Item        & Q1       & Q2       \\
+    Sales       & 120      & 135      \\
+    Refunds     & \Owed{12} & \Owed{9} \\
+    \Subtotal Net sales & 108 & 126   \\
+    Rent        & \Owed{40} & \Owed{40} \\
+    \Total Profit & 68     & 86
+\end{ledger}
+\end{store}
+
+\showcode{complex:ledger}
+\begin{center}
+    \runcode{complex:ledger}
+\end{center}
+
+The drawback is that when a table does not look as expected, the cause may be in any of these definitions. Tracing (\S\ref{ext:tracing}) can help to find it.

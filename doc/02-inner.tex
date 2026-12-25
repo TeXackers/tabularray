@@ -1,0 +1,1285 @@
+\chapter{Inner Components}
+This chapter examines the \vrb{inner} specification, introduced briefly in \S\ref{impatient:inner}. It covers the table itself, including its columns and rows. The specification is supplied as key--value pairs in the \arg{inner spec} argument.
+
+A key feature of this interface is that \pkg{tabularray} often offers more than one way to produce the same result, such as a key in the specification or a command in the table body.
+We thus aim to showcase comprehensive (but not exhaustive) examples of using \pkg{tabularray}, but we do not recommend one method for every table. The best choice depends on the table---and, most importantly, on your preferences.
+In short, each example below focusses on one option so that its effect can be observed directly.
+Please read them as an overview of each option and its uses, not as a full explanation of how the options interact.
+
+\section{Column and Row Options}\label{inner:colrow}
+Columns and rows are the main units of a specification, and they determine most of a table’s appearance. Options apply to selected cells, not to positions in the table body. As a result, one key can style many cells while the body remains free of formatting. However, selection by index depends on the table's structure: inserting a row changes the numbers of the rows after it. For this reason, the selectors in \S\ref{inner:selectors} can also count from the end.
+
+\begin{entry}[type=key, new=2021F, update={2021L}]{columns}
+  \begin{syntax}
+    \code{\begin{tblr}}[\oarg{outer spec}]\{ \\
+    \quad\keyval{columns}{kwargs} \\
+    \quad\ldots \\
+    \} \\
+    \quad\ldots \\
+    \code{\end{tblr}}
+  \end{syntax}
+
+  \key{columns} is the most intuitive key and will be familiar to those who have used \LaTeX's \env*{tabular}. It sets the rules for all columns in a \env{tblr}. It accepts every key in this section except those marked as \vrb{row} only. In the example, both tables show the same greeting in four languages. Only the second table has a specification, so the first shows the default for comparison.
+
+  \begin{demo}
+\begin{tblr}{hlines, vlines}
+  Buenos días & Bom dia \\
+  Buongiorno  & Bonjour
+\end{tblr}\quad
+\begin{tblr}{
+    hlines, vlines,
+    columns = {c, bg=yellow!30}
+}
+  Buenos días & Bom dia \\
+  Buongiorno  & Bonjour
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021F]{column}
+  \begin{syntax}
+    \keysel{column}{j}[\{\meta{keys}\}]
+  \end{syntax}
+
+  \key{column} applies the same keys as \key{columns}, but only to the columns selected by \meta{j} (see \S\ref{inner:selectors}).
+
+  \begin{demo}
+\begin{tblr}{
+    hlines, vlines,
+    column{2} = {r, bg=yellow!30}
+}
+  Desire  & Drive      \\
+  Fantasy & Jouissance
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021F, update={2021L}]{rows}
+  \begin{syntax}
+    \keyval{rows}{\{\meta{keys}\}}
+  \end{syntax}
+
+  \key{rows} is the row-wise counterpart of \key{columns} and applies keys to every row of the table. It accepts every key in this section except those marked as \vrb{column} only. In the second table below, every row is made 8\thinspace mm high and shaded, while the width of the cells remains unchanged.
+
+  \begin{demo}
+\begin{tblr}{hlines, vlines}
+  Ruy López & Sicilian       \\
+  Caro--Kann & Queen's Gambit
+\end{tblr}\quad
+\begin{tblr}{
+    hlines, vlines,
+    rows = {ht=8mm, bg=yellow!30}
+}
+  Ruy López & Sicilian       \\
+  Caro--Kann & Queen's Gambit
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021F]{row}
+  \begin{syntax}
+    \keysel{row}{i}[\{\meta{keys}\}]
+  \end{syntax}
+
+  \key{row} applies the same keys as \key{rows}, but only to the rows selected by \meta{i} (see \S\ref{inner:selectors}). The first row below is the only one that changes.
+
+  \begin{demo}
+\begin{tblr}{
+    hlines, vlines,
+    row{1} = {font=\bfseries, bg=yellow!30}
+}
+  Mercury & Venus \\
+  Earth   & Mars
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\subsection{Selecting Columns and Rows}\label{inner:selectors}
+\begin{entry}[type=value, new=2021F, update={2021P,2022A,2025A}]{odd, even, every, U...Z}
+  Keys that address part of a table, such as \key{column}, \key{row}, \key{cell}, \key{hline} and \key{vline}, use any of the following forms to select the parts they apply to. These forms may be combined in a comma-separated list, e.g.\ \vrb{{row{1,3-4,Z}}}.
+
+  \begin{keylist}{}
+    \kl[v]{2} & {A single index} \\
+    \kl[v]{2-4} & {A range of indexes} \\
+    \kl[v]{-} & {Every row or column} \\
+    \kl[v]{odd} & {Every odd index. \vrb{odd[5]} starts from index 5} \\
+    \kl[v]{even} & {Every even index. \vrb{even[4]} starts from index 4} \\
+    \kl[v]{every} & {\vrb{every}[\meta{step}]\{\meta{start}\}\{\meta{end}\} selects the indexes from \meta{start} to \meta{end}, which may be negative to count from the end} \\
+    \kl[v]{U...Z} & {The last 6 indexes: \vrb{Z} is the last, \vrb{Y} the second last, and so on. \vrb{Z[}\meta{n}\vrb{]} is the \meta{n}-th last, so \vrb{Z[2]} is the same as \vrb{Y}} \\
+\end{keylist}
+
+  \begin{demo}
+\begin{tblr}{
+  hlines, vlines,
+  cell{1}{even} = {bg=yellow!40},
+  cell{2}{odd[3]} = {bg=green!40},
+  cell{3}{every[3]{1}{-1}} = {bg=cyan!40},
+  cell{4}{2-Y} = {bg=red!40},
+}
+  1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+  1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+  1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+  1 & 2 & 3 & 4 & 5 & 6 & 7
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\subsection{Positioning and Dimensions}
+\begin{entry}[type=key, new=2021L]{halign}
+  \begin{syntax}
+    \keyval{halign}{l | c | r | j}
+  \end{syntax}
+
+  The \key{halign} key represents the horizontal alignment of the cell content. It accepts four values: \val{j, l, c, r}, which represent justified, left-aligned, centred and right-aligned content, respectively. The default value is \val{j}. Values of this key can be supplied without the key.
+\end{entry}
+
+\begin{entry}[type=value, new=2021A, update={2021L}]{l,c,r}
+  \val{l,c,r} represent left-aligned, centred and right-aligned cell content respectively, and behave in the same way as the corresponding options in \LaTeX's \env*{tabular}. All of these keys can be supplied without \key{halign}: \vrb{columns={l}} is equivalent to \vrb{columns={halign=l}}.
+
+  \begin{demo}
+\begin{tblr}{
+  hlines, vlines,
+  columns = {24em},
+  row{1} = {l},
+  row{2} = {c},
+  row{3,4} = {r},
+}
+  Asrâr-e azal râ na to dâni-o na man     \\
+  Win harf-e mu’amma na to khâni-o na man \\
+  Hast az pas-e pare guftegu-ye man-o-to  \\
+  Chun parde baroftad na to mâni-o na man
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\begin{entry}[type=value, new=2021N]{j}
+  \val{j} represents justified cell content. This is the default value for \key{halign}, and it can be supplied without the key, so \vrb{j} is equivalent to \keyval{halign}{j}. Note the poor, nevertheless enforced, justification of Khayyam's beautiful quatrain.
+
+  \begin{demo}
+\begin{tblr}{
+  hlines, vlines,
+  % `j' already implied by default
+  columns = {9em}
+}
+  Asrâr-e azal râ na to dâni-o na man     \\
+  Win harf-e mu’amma na to khâni-o na man \\
+  Hast az pas-e pare guftegu-ye man-o-to  \\
+  Chun parde baroftad na to mâni-o na man
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021L]{valign}
+  \begin{syntax}
+    \keyval{valign}{t | p | m | b | h | f}
+  \end{syntax}
+
+  The \key{valign} key controls the vertical alignment of the cell content. It accepts the values \val{t, p, m, b, h, f}, which represent top, paragraph (an alias of \val{t}), middle, bottom, head and foot alignment, respectively. The default value is \val{t}. These values can be supplied without specifying the key.
+\end{entry}
+
+\begin{entry}[type=value, new=2021B, update={2021L}]{t,p,m,b}
+  \val{t,p,m,b} represent top, paragraph, middle and bottom-aligned cell content, respectively; \val{p} is simply an alias of \val{t}. All of these keys can be supplied without \key{valign}: \vrb{columns={m}} is equivalent to \vrb{columns={valign=m}}.
+
+  \begin{demo}
+\begin{tblr}{
+  colspec = {|Q[t]|Q[m]|Q[b]|},
+  rowspec = {|Q[5em]|},
+  hlines, vlines,
+}
+  {Top \\ line1\\ line2} & {Mid\\ line1\\ line2} & {Bot\\ line1\\ line2}
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=value, new=2021G, update={2021L}]{h,f}
+  \val{h,f} represent head- and foot-aligned cell content, respectively: \val{h} places the text at the top edge of the row and \val{f} at the bottom edge, whereas \val{t,b} align on the first and last baselines. The difference shows when another cell in the row is taller, as with the middle cell below. Values of this key can be supplied without \key{valign}.
+
+  \begin{demo}
+\begin{tblr}{
+  colspec = {Q[h,4em]Q[t,4em]Q[m,4em]Q[b,4em]Q[f,4em]},
+  hlines,
+}
+  {row \\head} & {top\\line} & {11\\22\\mid\\44\\55} & {line\\bottom} & {row\\foot}
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\begin{entry}[type=key, new=2021B, update={2021L}]{wd}
+  \begin{syntax}
+    \keyval{wd}{\arg{dim}}
+  \end{syntax}
+
+  \key{wd} sets the width of a column (\vrb{column} only); the dimension may be given as a fixed length or as a fraction of \code{\linewidth} via the usual \LaTeX\ dimension syntax. The width can be supplied without the key, and text that does not fit wraps within the given width.
+
+  \begin{demo}
+\begin{tblr}{hlines, vlines}
+  \v{Z}i\v{z}ek & The most dangerous unfreedom is the unfreedom
+  that we experience as freedom
+\end{tblr}
+\begin{tblr}{
+  hlines, vlines,
+  column{2} = {wd=3cm}
+}
+  \v{Z}i\v{z}ek & The most dangerous unfreedom is the unfreedom
+  that we experience as freedom
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021F, update={2021L}]{ht}
+  \begin{syntax}
+    \keyval{ht}{\arg{dim}}
+  \end{syntax}
+
+  \key{ht} sets the height of a row (\vrb{row} only). It can be supplied without the key. Only the middle row below is made 1\,cm high.
+
+  \begin{demo}
+\begin{tblr}{
+  hlines, vlines,
+  row{2} = {ht=1cm}
+}
+  Mercury & Venus  \\
+  Earth   & Mars   \\
+  Jupiter & Saturn
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\subsection{Colour and Font}
+\begin{entry}[type=key, new=2021E, update={2021F,2021L,2026A}]{bgcolor, bg}
+  \begin{syntax}
+    \keyval{bgcolor}{\arg{colour}}
+  \end{syntax}
+
+  \key{bgcolor} sets the background colour of a column, row, or cell, and accepts any colour name known to \pkg{xcolor}. \key{bg} is a shorter alias, e.g.\ \vrb{bg=red} is equivalent to \vrb{bgcolor=red}. A colour name can also be supplied without the key.
+
+  \begin{remark}
+    As of 2026A, \pkg{tabularray} always loads \pkg{xcolor}, but no longer loads \pkg{ninecolors} with it. To use named colours such as \vrb{blue7}, add \vrb{\usepackage{ninecolors}} (\issue{643}), or roll back to an earlier version (\S\ref{impatient:rollback}).
+  \end{remark}
+\end{entry}
+
+\begin{entry}[type=key, new=2021K, update={2021L,2021P,2026A}]{fgcolor, fg}
+  \begin{syntax}
+    \keyval{fgcolor}{\arg{colour}}
+  \end{syntax}
+
+  \key{fgcolor} sets the colour of the text of a column, row, or cell. \key{fg} is a shorter alias, e.g.\ \vrb{fg=white} is equivalent to \vrb{fgcolor=white}. The 2 columns below use different names to the same effect.
+
+  \begin{demo}
+\begin{tblr}{
+  hlines, vlines,
+  column{1} = {bgcolor=yellow!30, fgcolor=blue!60!black},
+  column{2} = {bg=yellow!30, fg=blue!60!black},
+}
+  Shops   & Full        \\
+  Food    & Abundant    \\
+  Red ink & Unavailable
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021K, update={2021L}]{font}
+  \begin{syntax}
+    \keyval{font}{\arg{font commands}}
+  \end{syntax}
+
+  \key{font} sets the font for column, row or cell text by executing the given font-switching commands (e.g.\ \code{\bfseries}, \code{\itshape\Large}) before the cell text, followed by \code{\selectfont}.
+
+  \begin{demo}
+\begin{tblr}{
+  hlines, vlines,
+  row{1} = {font=\bfseries},
+  column{2} = {font=\itshape\Large},
+}
+  Libertà & Libertà \\
+  Libertà & Libertà
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021P]{mode, \$, \$\$}
+  \begin{syntax}
+    \keyval{mode}{text | math | imath | dmath}
+  \end{syntax}
+
+  \key{mode} sets the mode in which the cell text is typeset. The default is \val{text}; or \val{math} when the table is in math mode. \val{imath} and \val{dmath} enforce \code{\textstyle} and \code{\displaystyle} respectively. \key{\$, \$\$} may be used as shorthands for \keyval{mode}{math} and \keyval{mode}{dmath}.
+
+  \begin{demo}
+$\begin{tblr}{
+  hlines,
+  column{1} = {mode=text},
+  column{3} = {mode=dmath},
+}
+  Non-All & \frac12 & \frac12 \\
+  Surplus & \frac54 & \frac54
+\end{tblr}$
+  \end{demo}
+
+  \begin{remark}
+    Multiline maths, such as \vrb{{\alpha\\\beta}}, cannot be written directly in a math-mode cell.
+  \end{remark}
+\end{entry}
+
+\clearpage
+\subsection{Utilities}
+\begin{entry}[type=key, new=2021L, update={2021P}]{cmd}
+  \begin{syntax}
+    \keyval{cmd}{\arg{control sequence}}
+  \end{syntax}
+
+  \key{cmd} specifies a control sequence that takes \emph{one} argument and applies it to the text of every affected cell.
+
+  \begin{demo}
+\begin{tblr}{
+  column{1} = {cmd=\textbf},
+  column{2} = {cmd=\fbox},
+}
+  Desire & Lack \\
+  Drive  & Loop
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021K]{preto, appto}
+  \begin{syntax}
+    \keyval{preto}{\arg{material}} \\
+    \keyval{appto}{\arg{material}}
+  \end{syntax}
+
+  \key{preto} and \key{appto} insert material immediately before and after the text of every affected cell, respectively. See \S\ref{colrow:colour} for how \key{preto, appto} interact when set on both \key{columns} and \key{rows}, and how \key{preto} relates to \key{font}.
+
+  \begin{demo}
+\begin{tblr}{
+  hlines, vlines,
+  column{2} = {preto={[}, appto={]}},
+}
+  Absolute & Recoil \\
+  Looking  & Awry
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\subsection{Spacing}\label{inner:spacing}
+\begin{entry}[type=key, new=2021G, update={2021L,2026A}]{rowsep, abovesep, belowsep}
+  \begin{syntax}
+    \keyval{abovesep}{\arg{dim}} \\
+    \keyval{belowsep}{\arg{dim}} \\
+    \keyval{rowsep}{\arg{dim}}
+  \end{syntax}
+
+  \key{abovesep, belowsep} set the vertical space above and below a row (\vrb{row} only; the default is \val{2pt} for each). \key{rowsep} is a shorter alias that sets both at once. A negative value that leaves a row with no height gives a warning. \key{rowsep, abovesep, belowsep} can also be written directly in the \arg{inner spec} to apply to every row. In the example below, the four tables contain the same words. From left to right, they show the default settings, \vrb{rowsep=6pt}, \vrb{belowsep+=6pt} on the first row only, and \vrb{rowsep+=3pt} on every row.
+
+  \begin{remark}
+    Each key has a \vrb{+} variant, i.e. \key{rowsep+, abovesep+, belowsep+}. A plain key \emph{replaces} the current value, while a \key{+} variant \emph{adds} to it. This allows the default to be adjusted without repeating its value. \key{rowsep+} relates to \key{abovesep+, belowsep+} in the same way that \key{rowsep} relates to \key{abovesep, belowsep}. Unlike the plain keys, the \key{+} variants cannot be written directly in the \arg{inner spec}; they belong to \key{row} and \key{rows}. The same rule applies to the column spacing keys below and to \key{abovespace} and its related keys (\S\ref{inner:borders}).
+  \end{remark}
+
+  \begin{demo}
+\begin{tblr}{hlines, vlines}
+  Oak  & Quercus \\
+  Pine & Pinus
+\end{tblr}
+\quad
+\begin{tblr}{hlines, vlines, rowsep=6pt}
+  Oak  & Quercus \\
+  Pine & Pinus
+\end{tblr}
+\quad
+\begin{tblr}{
+  hlines, vlines,
+  row{1} = {belowsep+=6pt}
+}
+  Oak  & Quercus \\
+  Pine & Pinus
+\end{tblr}
+\quad
+\begin{tblr}{
+  hlines, vlines,
+  rows = {rowsep+=3pt}
+}
+  Oak  & Quercus \\
+  Pine & Pinus
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021G, update={2021L,2026A}]{colsep, leftsep, rightsep}
+  \begin{syntax}
+    \keyval{leftsep}{\arg{dim}} \\
+    \keyval{rightsep}{\arg{dim}} \\
+    \keyval{colsep}{\arg{dim}}
+  \end{syntax}
+
+  \key{leftsep, rightsep} set the horizontal space before and after a column (\vrb{column} only; default \val{6pt} each). \key{colsep} also exists as a key that sets both at once.
+  All three keys can be written directly in the \arg{inner spec} to apply to every column.
+  A negative value that leaves a column with no width will produce a warning. 
+
+  \begin{remark}
+    As with \key{rowsep}, each key here has a \vrb{+} variant, \key{colsep+, leftsep+, rightsep+}, that \emph{adds} to the current value instead of replacing it. These variants belong to \key{column} and \key{columns} and cannot be written directly in the \arg{inner spec}.
+  \end{remark}
+
+  \begin{demo}
+\begin{tblr}{
+  colspec = {|X[l]|X[l]|},
+  hlines, vlines,
+  column{2} = {leftsep+=1em},
+}
+  Default leftsep & leftsep + 1em
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\subsection{Table Commands}\label{inner:table-commands}
+\begin{entry}[type=code, new=2021F]{SetRow, SetRows, SetColumn, SetColumns}
+  \begin{syntax}
+    \code{\SetRow}\{\meta{keys}\} \meta{cell text} \\
+    \code{\SetRows}\{\meta{keys}\}\{\meta{cell text}\} \\
+    \code{\SetColumn}\{\meta{keys}\} \meta{cell text} \\
+    \code{\SetColumns}\{\meta{keys}\}\{\meta{cell text}\}
+  \end{syntax}
+
+  These commands set the same keys from inside the table body, at the start of a cell. In row \meta{i}, \code{\SetRow} has the same effect as \keysel{row}{i}[\{\meta{keys}\}]. In column \meta{j}, \code{\SetColumn} has the same effect as \keysel{column}{j}[\{\meta{keys}\}]. The commands \code{\SetRows, \SetColumns} have the same effect as \key{rows, columns}.
+
+  \begin{demo}
+\begin{tblr}{llll}
+  \hline
+  \SetRow{bg=blue!20} Id        & \SetColumn{r} Ego & Superego & Drive \\
+  \hline
+  \SetRow{bg=yellow!30, c} Need & Demand            & Desire   & Lack  \\
+  \hline
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\section{Column and Row Types}\label{inner:types}
+A type puts the settings of a column or row into a single letter, making the specification as compact as a \LaTeX{} preamble. This compact form has limits. A long string of letters gives less information than the equivalent keys, and the number of letters must match the number of columns. The types below range from shorthand letters to the explicit \vrb{Q}, and a table can combine them with the keys of \S\ref{inner:colrow}.
+
+\begin{entry}[type=key, new=2021B, update={2021F}]{colspec, rowspec}
+  \begin{syntax}
+    \keyval{colspec}{\{\meta{column types}\}} \\
+    \keyval{rowspec}{\{\meta{row types}\}}
+  \end{syntax}
+
+  \key{colspec} takes one type letter for each column, as in the preamble of \LaTeX's \env*{tabular}, and \key{rowspec} does the same for each row.
+  The name \key{colspec} can be left out if it is the only key in the \arg{inner spec}, so the first two tables below are the same.
+
+  \begin{demo}
+\begin{tblr}{colspec = {|l|c|r|}}
+  Id & Ego & Superego
+\end{tblr}
+\quad
+\begin{tblr}{|l|c|r|}
+  Id & Ego & Superego
+\end{tblr}
+(Identical!)
+
+\begin{tblr}{
+  colspec = {lcr},
+  rowspec = {|Q|Q|},
+}
+  Id   & Ego    & Superego \\
+  Need & Demand & Desire
+\end{tblr}
+  \end{demo}
+
+  \begin{remark}
+    If the \pkg{functional} library is loaded and a \key{colspec} containing \vrb{=}, such as \vrb{Q[bg=red]} is used, then the \key{colspec} must be used as the first key in the \arg{inner spec} (see \S\ref{lib:functional}).
+  \end{remark}
+\end{entry}
+
+\begin{entry}[type=code, new=2021B]{Q[ ... ]}
+  \begin{syntax}
+    \vrb{Q[}\meta{keys}\vrb{]}
+  \end{syntax}
+
+  \vrb{Q} is a flexible placeholder type that can serve many purposes, as introduced in \S\ref{impatient:qtype}. In \key{colspec}, it accepts the keys of \key{column}, and in \key{rowspec}, it accepts those of \key{row}. This allows a column to be styled where it is declared.
+
+  \begin{demo}
+\begin{tblr}{
+  colspec = {|Q[l,t]|Q[c,m,bg=yellow!30]|Q[r,b,fg=blue]|}
+}
+  \hline
+  {Top Baseline \\Left Left} & Middle Centre & {Right Right\\Bottom Baseline} \\
+  \hline
+\end{tblr}
+  \end{demo}
+
+  \begin{remark}
+    \vrb{Q}, \vrb{|} (for rules), \vrb{<} and \vrb{>} are the only primitive types in \pkg{tabularray}. All other column and row types, including \vrb{l, c, r, j, X} and the dimensioned types below, are defined using these primitive types.
+  \end{remark}
+\end{entry}
+
+\begin{entry}[type=value, new=2021A, update={2021F,2021N}]{l,c,r,j}
+  The bare column/row types \val{l, c, r, j} can be used directly in \key{colspec, rowspec} without \vrb{Q[...]}. They are shorthand for \vrb{Q[l]}, \vrb{Q[c]}, \vrb{Q[r]} and \vrb{Q[j]}.
+  In \key{rowspec}, they align every cell in the row instead.
+
+  \begin{demo}
+\begin{tblr}{
+  colspec = {|l|c|r|},
+  columns = {wd=2cm},
+}
+  Id   & Ego    & Superego \\
+  Need & Demand & Desire
+\end{tblr}\quad
+\begin{tblr}{
+  rowspec = {|c|r|},
+  columns = {wd=2cm},
+}
+  Id   & Ego    & Superego \\
+  Need & Demand & Desire
+\end{tblr}
+  \end{demo}
+
+  \begin{remark}
+    These are the same letters used as \key{halign} values (\S\ref{colrow:positioning}): \vrb{colspec={l}} and \vrb{columns={l}} both ultimately set \keyval{halign}{l}.
+  \end{remark}
+\end{entry}
+
+\begin{entry}[type=code, new=2021C, update=2026A]{X[ ... ]}
+  \begin{syntax}
+    \vrb{X[}\meta{keys}\vrb{]}
+  \end{syntax}
+
+  \vrb{X} is a stretchable column type defined as \vrb{{Q[co=1,...]}}: it expands to fill the available table width, sharing that width with other \vrb{X} columns according to their \key{co} coefficients. Readers of the \pkg{tabularx} and \pkg{tabu} packages will recognise it.
+
+  \begin{demo}
+\begin{tblr}{
+  colspec = {|l|X[c]|X[r]|},
+  width = 10cm,
+}
+  Natural & Stretched & Stretched
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021B]{co}
+  \begin{syntax}
+    \keyval{co}{\arg{num}}
+  \end{syntax}
+
+  \key{co} sets the stretch coefficient of an \vrb{X}-type column. This determines its share of the available table width relative to other \vrb{X}-type columns in the same table (default: \val{1}). The coefficient can be given without the key, e.g.\ \vrb{X[2]}. A negative coefficient is also allowed. Its absolute value sets the weight, but the column stops at its natural width, and the spare width goes to the other columns. If every stretchable column has stopped at its natural width, the spare width is shared in proportion to their natural widths.
+
+  In the second table below, the column with \vrb{X[-1]} stops at its natural width. In the third, the text is long enough for the weights to take effect, so \vrb{X[-2]} takes twice the width of \vrb{X[-1]}.
+
+  \begin{demo}
+\begin{tblr}{colspec = {|X[1]|X[2]|}, width = 10cm}
+  One share & Two shares
+\end{tblr}
+
+\begin{tblr}{colspec = {|X[1]|X[-1]|}, width = 10cm}
+  The rest & Natural
+\end{tblr}
+
+\begin{tblr}{colspec = {|X[-2]|X[-1]|}, width = 10cm}
+  There was the Door to which I found no Key;
+  There was the Veil through which I might not see: &
+  Some little talk awhile of Me and Thee
+  There was---and then no more of Thee and Me.
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021B]{width}
+  \begin{syntax}
+    \keyval{width}{\arg{dim}}
+  \end{syntax}
+
+  \key{width} sets the width of a table with stretchable columns. If it is unset, such a table is as wide as \code{\linewidth}. It has no effect on a table without stretchable columns.
+
+  \begin{demo}
+\begin{tblr}{colspec = {|X|X|}, width = 6cm}
+  Hay & Water
+\end{tblr}
+
+\begin{tblr}{colspec = {|X|X|}, width = 10cm}
+  Hay & Water
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=code, new=2021B, update={2021F,2021G}, no cat]{h, t, m, b, f}
+  \begin{syntax}
+    \vrb{h}\{\meta{dim}\} \\
+    \vrb{t}\{\meta{dim}\} \\
+    \vrb{m}\{\meta{dim}\} \\
+    \vrb{b}\{\meta{dim}\} \\
+    \vrb{f}\{\meta{dim}\}
+  \end{syntax}
+
+  These dimensioned types combine a \key{valign} value with a size in one letter. In \key{rowspec}, the dimension sets the row height instead, such that \vrb{t{5em}} is \vrb{{Q[t,ht=5em]}}; in \key{colspec}, it instead sets the column width, so \vrb{t{5em}} is \vrb{{Q[t,wd=5em]}} and so on. \vrb{p{...}} also exists as an alias of \vrb{t{...}}.
+
+  \begin{demo}
+\begin{tblr}{
+  |t{15mm}|m{15mm}|b{20mm}|
+}
+  Real & Lack & {Surplus \\Enjoyment}
+\end{tblr}\quad
+\begin{tblr}{
+  rowspec = {|t{10mm}|m{10mm}|b{10mm}|}
+}
+  Real & Lack & {Surplus  \\Enjoyment} \\
+  Void & Gap  & {Sublime  \\Object}    \\
+  Id   & Ego  & {Ticklish \\Subject}
+\end{tblr}
+  \end{demo}
+
+  \begin{remark}
+    New types are defined with \code{\NewTblrColumnType}, \code{\NewTblrRowType} and \code{\NewTblrColumnRowType}.
+  \end{remark}
+\end{entry}
+
+\begin{entry}[type=code, new=2021B, no cat]{|, >, <, !, @, *}
+  These specifiers go between the types in \key{colspec} and \key{rowspec}.
+  \begin{keylist}{}
+    \kl[v]{|} & {Draws a rule. \vrb{|[dashed]} passes rule keys to it (\S\ref{inner:rules})} \\
+    \kl[v]{>} & {\vrb{>{...}} inserts material before the text of every cell in the next column or row, like \key{preto}. \vrb{>[1em]{...}} also sets its \key{leftsep} or \key{abovesep}} \\
+    \kl[v]{<} & {\vrb{<{...}} inserts material after the text of every cell in the previous column or row, like \key{appto}. \vrb{<[1em]{...}} also sets its \key{rightsep} or \key{belowsep}} \\
+    \kl[v]{!} & {\vrb{!{...}} replaces the rule with the given text} \\
+    \kl[v]{@} & {\vrb{@{...}} does the same as \vrb{!{...}}, and also removes the space on either side of it} \\
+    \kl[v]{*} & {\vrb{*{3}{c|}} repeats the given types 3 times} \\
+\end{keylist}
+
+  \begin{demo}
+\begin{tblr}{
+  colspec = {|*{2}{c|}>{(}r<{)}!{:}l@{ -- }l|}
+}
+  Need & Demand & Desire & Lack & Drive
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\begin{entry}[type=key, new=2021L]{si}
+  \begin{syntax}
+    \keyval{si}{\{\meta{\pkg{siunitx} options}\}}
+  \end{syntax}
+
+  \key{si} passes keyword arguments through to \pkg{siunitx}'s number formatting. For example, \vrb{si={table-format=2.3}} aligns the numbers in a column by their decimal markers. To use \key{si}, \code{\UseTblrLibrary}\vrb{{siunitx}} (\S\ref{lib:siunitx}) must be loaded.
+  
+  All values apply only to columns, as the underlying \vrb{S}/\vrb{s} column types are defined as \vrb{{Q[si={...},c]}} and \vrb{Q[si={...},c,cmd=\TblrUnit]}, respectively.
+
+  \begin{demo}
+\begin{tblr}{hlines, column{1} = {c}}
+  1.5 \\ 12.25 \\ 100
+\end{tblr}\quad
+\begin{tblr}{
+    hlines,
+    colspec = {Q[si={table-format=3.2},c]}
+}
+  1.5 \\ 12.25 \\ 100
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\section{Spanning Cells}\label{inner:spanning}
+A spanning cell creates a different problem from an ordinary cell: its size has to fit the columns and rows it covers. While \pkg{tabularray} does its best to handle this, the keys in this section nonetheless control how it distributes any extra space.
+These single interfaces work in both directions and 
+Documents that rely on those commands therefore need to be converted.
+
+\begin{entry}[type=code, new=2021C, update={2021L}]{SetCell}
+  \begin{syntax}
+    \code{\SetCell}[\oarg{span spec}]\{\arg{style spec}\} \meta{cell text}
+  \end{syntax}
+
+  \code{\SetCell} styles the cell it is placed in, and goes at the very start of the cell text. It accepts the keys listed in \S\ref{impatient:spanning}.
+
+  \begin{demo}
+\begin{tblr}{llll}
+  \hline
+  Real   & \SetCell{bg=blue!67, fg=white} Symbolic & Void \\
+  \hline
+  Desire & \SetCell{r, font=\scshape} Lack         & Loop \\
+  \hline
+\end{tblr}
+  \end{demo}
+
+  \begin{remark}
+    \pkg{tabularray} effectively replace the \code{\multicolumn} and \code{\multirow} commands used in traditional \LaTeX\ tables. As such, inappropriate use of \code{\multicolumn} and \code{\multirow} will thus raise an error. Old documents can be rolled back with \vrb{\usepackage{tabularray}[=v2021]} (\S\ref{impatient:rollback}), though at a significant cost.
+  \end{remark}
+\end{entry}
+
+\begin{entry}[type=key, new=2021C, update={2021D}]{r, c (span spec)}
+  \begin{syntax}
+    \code{\SetCell}[\keyval{r}{\arg{int}}, \keyval{c}{\arg{int}}]\{\arg{style spec}\} \meta{cell text}
+  \end{syntax}
+
+  \key{r, c} set the number of rows and columns the cell spans. Their values are in the optional argument of \code{\SetCell}, or the first pair of braces of \key{cell}. The cells a span covers stay in the source, and are left empty.
+
+  \begin{demo}
+\begin{tblr}{hlines, vlines, cells = {c}}
+  Subject                & \SetCell[c=2]{} Big Other &          \\
+  \SetCell[r=2]{} Desire & Real                      & Symbolic \\
+                         & Imaginary                 & Sinthome
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=verb, new=2026A]{out-of-bound span cropping}
+  A \key{r} or \key{c} span that extends beyond the table's last row or column is automatically cropped to fit. A warning will indicate the offending cell and the value it was cropped to.
+  In earlier releases, \pkg{tabularray} raised errors e.g., ``Missing number, treated as zero'', which did not identify the cell.
+  
+  Below, \vrb{c=5} is cropped to \vrb{c=2}.
+
+  \begin{demo}
+\begin{tblr}{
+  hlines, vlines,
+  cell{1}{1} = {c=5}{c, bg=yellow!30},
+}
+  Go for it! &        \\
+  Nakamura    & Hirose
+\end{tblr}
+\end{demo}
+
+\end{entry}
+
+\begin{entry}[type=code, new=2021F, update={2021L}]{SetCells}
+  \begin{syntax}
+    \code{\SetCells}[\oarg{span spec}]\{\arg{style spec}\} \meta{cell text}
+  \end{syntax}
+
+  \code{\SetCells} applies a style spec to every cell of the table at once, and may be placed at the start of any cell.
+
+  \begin{demo}
+\begin{tblr}{hlines, vlines}
+  \SetCells{c, bg=yellow!30} Real & Symbolic \\
+  Imaginary                       & Sinthome
+\end{tblr}
+  \end{demo}
+
+\end{entry}
+
+\begin{entry}[type=key, new=2021F, update={2021L,2025A}]{cell, cells}
+  \begin{syntax}
+    \key{cell}\{\meta{i}\}\{\meta{j}\}\,\code{=}\,\val{\arg{span spec}\arg{style spec}}\\
+    \keyval{cells}{\arg{span spec}\arg{style spec}}
+  \end{syntax}
+
+  \key{cell}\{\meta{i}\}\{\meta{j}\} and \key{cells} are the inner-spec equivalents of \code{\SetCell} and \code{\SetCells}, respectively. \meta{i} and \meta{j} select rows and columns as described in \S\ref{inner:selectors}. A list of two-dimensional indices selects individual cells, e.g.\ \vrb{cell{{1}{2},{3}{4}}}, and a range of such tuples selects cells diagonally, e.g.\ \vrb{cell{{1}{1}-{4}{4}}}.
+
+  \begin{demo}
+\begin{tblr}{
+  hlines, vlines,
+  cells = {c},
+  cell{1}{odd} = {bg=yellow!30},
+  cell{2}{2} = {r=2, c=2}{bg=blue!20},
+  cell{{4}{1},{4}{4}} = {bg=green!30},
+}
+  1 & 2 & 3 & 4 \\
+  1 & 2 &   & 4 \\
+  1 &   &   & 4 \\
+  1 & 2 & 3 & 4
+\end{tblr}\quad
+\begin{tblr}{
+  hlines, vlines,
+  cell{{1}{1}-{4}{4}} = {bg=red!30},
+}
+  * & 2 & 1 & 0 \\
+  2 & * & 2 & 1 \\
+  1 & 2 & * & 2 \\
+  0 & 1 & 2 & *
+\end{tblr}
+  \end{demo}
+
+  \begin{demo}
+\begin{tblr}{
+  colspec = {Q[c] Q[c] Q[c] Q[c]},
+  hlines, vlines,
+  cell{1}{1} = {r=2}{c, bg=blue!20},
+  cell{1}{2} = {c=3}{c, bg=yellow!20},
+  cell{2}{2} = {c=3}{c, bg=green!20},
+}
+  Bani Âdam & A’zâ-ye yekdigarand               &        &        \\
+            & Ke dar âfarinesh ze yek gowharand &        &        \\
+  Sam       & Zal                               & Rostam & Sohrab
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021H]{hspan}
+  \begin{syntax}
+    \keyval{hspan}{default | even | minimal}
+  \end{syntax}
+
+  \key{hspan} sets how the width of a spanning cell is shared among the columns it covers. \val{default} and \val{even} compute the column widths from the span: \val{default} gives the extra width to the later columns, while \val{even} shares it evenly. \val{minimal} computes the span from the column widths instead, so the text in the spanning cell wraps.
+
+  \begin{demo}
+\begin{tblr}{
+  hlines, vlines, hspan=default,
+  cell{2}{1} = {c=2}{l},
+}
+  Alâ yâ                    & ayyohâ s-sâqi & ader ka’san va nâvel-hâ \\
+  Ke ’eshq âsân nemud avval &               & vali oftâd moshkel-hâ
+\end{tblr}
+
+\begin{tblr}{
+  hlines, vlines, hspan=even,
+  cell{2}{1} = {c=2}{l},
+}
+  Alâ yâ                    & ayyohâ s-sâqi & ader ka’san va nâvel-hâ \\
+  Ke ’eshq âsân nemud avval &               & vali oftâd moshkel-hâ
+\end{tblr}
+
+\begin{tblr}{
+  hlines, vlines, hspan=minimal,
+  cell{2}{1} = {c=2}{l},
+}
+  Alâ yâ                    & ayyohâ s-sâqi & ader ka’san va nâvel-hâ \\
+  Ke ’eshq âsân nemud avval &               & vali oftâd moshkel-hâ
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021L]{vspan}
+  \begin{syntax}
+    \keyval{vspan}{default | even}
+  \end{syntax}
+
+  \key{vspan} sets how a tall spanning cell shares its height among the rows it covers. \val{default} gives the extra height to the last row of the span, while \val{even} shares it evenly.
+
+  \begin{demo}
+\begin{tblr}{
+  hlines, vlines, vspan=default,
+  column{2} = {3cm},
+  cell{1}{2} = {r=3}{l},
+}
+  Hoopoe & Si morgh, thirty birds, set out to find the Simorgh
+  and find themselves                                          \\
+  Owl    &                                                     \\
+  Duck   &                                                     \\
+\end{tblr}\quad
+\begin{tblr}{
+  hlines, vlines, vspan=even,
+  column{2} = {3cm},
+  cell{1}{2} = {r=3}{l},
+}
+  Hoopoe & Si morgh, thirty birds, set out to find the Simorgh
+  and find themselves                                          \\
+  Owl    &                                                     \\
+  Duck   &                                                     \\
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\section{Rules}\label{inner:rules}
+Rules can be declared in the specification or placed in the table body. These methods serve different purposes:
+\begin{itemize}
+  \item Commands in the body follow the pattern of \env{tabular} and remain close to the rows they separate.
+  \item Keys in the specification keep the rule design in one place, and an argument such as \vrb{{hline{1,Z}}} continues to work as rows are added.
+\end{itemize}
+
+\begin{entry}[type=key, new=2021F]{hlines, vlines}
+  \begin{syntax}
+  \key{hlines} \\
+  \keyval{hlines}{\{\meta{style}\}} \\
+  \keyval{hlines}{\{\meta{columns}\}\{\meta{style}\}} \\
+  \keyval{hlines}{\{\meta{index}\}\{\meta{columns}\}\{\meta{style}\}}
+  \end{syntax}
+
+  \key{hlines, vlines} draw every horizontal and vertical rule of the table and a value in braces sets their style (Default: solid).
+  If multiple braces are used, the following logic is used:
+  \begin{itemize}
+    \item The first pair selects which segments are drawn: columns for \key{hlines} and rows for \key{vlines}.
+    \item The second pair selects which rule to style when several are drawn in the same place, starting from \val{1}.
+    \item These pairs must be used in order.
+  \end{itemize}
+
+  \begin{demo}
+\begin{tblr}{hlines, vlines}
+  Salt  & Sal   \\
+  Sugar & Azúcar
+\end{tblr}\quad
+\begin{tblr}{
+  hlines = {1pt}, vlines = {red, dashed}
+}
+  Salt  & Sal   \\
+  Sugar & Azúcar
+\end{tblr}\quad
+\begin{tblr}{
+  hlines = {2}{dashed},
+  vlines = {1}{solid},
+}
+  Salt  & Sal   \\
+  Sugar & Azúcar
+\end{tblr}\quad
+\begin{tblr}{
+  hlines = {1}{-}{solid},
+  hlines = {2}{-}{dashed},
+}
+  Salt  & Sal   \\
+  Sugar & Azúcar
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2021F]{hline, vline}
+  \begin{syntax}
+    \keysel{hline}{i}[\{\meta{style}\}] \\
+    \keysel{vline}{j}[\{\meta{style}\}]
+  \end{syntax}
+
+  \key{hline, vline} draw only selected rules and take the same values as \key{hlines, vlines}.
+
+  \begin{demo}
+\begin{tblr}{
+  hline{1,Z} = {1pt},
+  hline{2,4} = {dashed},
+  vline{2} = {2-3}{dotted},
+}
+  Answer  & Meaning        \\
+  Yes     & Perhaps        \\
+  Perhaps & No             \\
+  No      & Not a diplomat
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\begin{entry}[type=key, new=2021F, update={2026A}]{dash, wd, fgcolor, bgcolor}
+  \begin{syntax}
+    \keyval{dash}{solid | dashed | dotted} \\
+    \keyval{wd}{\arg{dim}} \\
+    \keyval{fgcolor}{\arg{colour}} \\
+    \keyval{bgcolor}{\arg{colour}}
+  \end{syntax}
+
+  These keys set the style of a rule: its dash pattern, width (default: \val{0.4pt}), colour, and the colour of the gaps in a dashed or dotted rule.
+  In the example, each horizontal rule in the table has its own style. From the top, the rules are solid, dashed, dotted and red with a width of 2\,pt. The vertical rule between the columns is blue and dashed, with yellow gaps. \key{fg, bg} are shorter aliases for \key{fgcolor, bgcolor}. Values for \key{dash, wd, fgcolor} can be supplied without the key.
+
+  \begin{demo}
+\begin{tblr}{
+  hline{1} = {solid},
+  hline{2} = {dashed},
+  hline{3} = {dotted},
+  hline{4} = {2pt, red},
+  vline{2} = {2pt, dashed, fg=blue, bg=yellow},
+}
+  English & Español \\
+  Tea     & Té      \\
+  Coffee  & Café
+\end{tblr}
+  \end{demo}
+
+  \begin{remark}
+    Custom dash patterns can be defined with \code{\NewTblrDashStyle}.
+  \end{remark}
+\end{entry}
+
+\clearpage
+\begin{entry}[type=key, new=2021F]{text}
+  \begin{syntax}
+    \keyval{text}{\arg{material}}
+  \end{syntax}
+
+  \key{text} replaces a rule with the given material, as the \vrb{!} specifier does in \key{colspec}. The material takes up width, unless it is wrapped in a command such as \code{\clap}.
+
+  \begin{demo}
+\begin{tblr}{
+  hlines, vlines,
+  vline{2} = {1}{text=\clap{$\rightarrow$}},
+  vline{2} = {2}{text=\clap{//}},
+}
+  Agent & Other      \\
+  Truth & Production
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\begin{entry}[type=key, new=2021N]{leftpos, rightpos, l, r, lr, endpos, abovepos, belowpos}
+  \begin{syntax}
+    \keyval{ leftpos}{\arg{num}} \\
+    \keyval{rightpos}{\arg{num}} \\
+    \keyval{abovepos}{\arg{num}} \\
+    \keyval{belowpos}{\arg{num}}
+  \end{syntax}
+
+  These keys trim or extend the ends of a rule and accept decimal numbers from \val{-1} to \val{1}. For \key{leftpos, rightpos} on an \key{hline}:
+  \begin{itemize}
+    \item[\val{1}] touches every crossing \key{hline} (the default)
+    \item[\val{0}] touches only the first one
+    \item[\val{-1}] trims the rule by \key{colsep} 
+  \end{itemize}
+  \key{abovepos, belowpos} on a \key{vline} work the same way with crossing rules and \key{rowsep}, but default to \val{0}.
+
+  \key{leftpos, rightpos} also have the shortened \key{l, r} and \key{lr} combines both. Nevertheless, all three default to \val{-0.8} when no values are given. \key{endpos} applies \key{leftpos, rightpos} only to the two ends of the table.
+
+  \begin{demo}
+\begin{tblr}{
+  hline{1,4} = {1pt},
+  hline{2} = {leftpos=-1, rightpos=-1},
+  hline{3} = {leftpos=-1, rightpos=-1, endpos},
+  vline{1,4} = {abovepos=1, belowpos=1},
+}
+  The Moving & Finger & writes \\
+  Nor Piety  & nor    & Wit    \\
+  To cancel  & half   & a Line
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\begin{entry}[type=key, new=2021K]{rulesep}
+  \begin{syntax}
+    \keyval{rulesep}{\arg{dim}}
+  \end{syntax}
+
+  \key{rulesep} sets the space between two rules drawn in the same place (default: \val{2pt}). It replaces \LaTeX's \code{\doublerulesep}.
+
+  \begin{demo}
+\begin{tblr}{colspec = {||ll||}, rowspec = {|QQ|}}
+  Minimal  & Difference \\
+  Parallax & Gap
+\end{tblr}\quad
+\begin{tblr}{
+  colspec = {||ll||}, rowspec = {|QQ|},
+  rulesep = 4pt,
+}
+  Minimal  & Difference \\
+  Parallax & Gap
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=code, new=2021A, update={2021D,2021E,2021F}]{hline, cline, SetHline, SetHlines, vline, rline, SetVline, SetVlines}
+  \begin{syntax}
+    \key{\hline}[\oarg{style}] \\
+    \key{\vline}[\oarg{style}] \\
+    \key{\cline}[\oarg{style}]\{\meta{columns}\} \\
+    \key{\rline}[\oarg{style}]\{\meta{rows}\} \\
+    \key{\SetHline}[\oarg{index}]\{\meta{columns}\}\{\meta{style}\} \\
+    \key{\SetVline}[\oarg{index}]\{\meta{rows}\}\{\meta{style}\} \\
+    \key{\SetHlines}[\oarg{index}]\{\meta{columns}\}\{\meta{style}\} \\
+    \key{\SetVlines}[\oarg{index}]\{\meta{rows}\}\{\meta{style}\}
+  \end{syntax}
+
+  These commands draw rules from \emph{inside} the table body. \code{\hline, \cline} are placed between rows and accept the style keys above in their optional argument. \code{\SetHline} at the start of row \meta{i} is the same as \keysel{hline}{i}[\{\meta{index}\}\{\meta{columns}\}\{\meta{style}\}], and \code{\SetHlines} is the same as \key{hlines}. \code{\vline, \rline, \SetVline, \SetVlines} are the vertical equivalents.
+
+  \begin{demo}
+\begin{tblr}{llll}
+  \hline
+  Master & University & Hysteric  & Analyst    \\
+  \hline[dashed]
+  Agent  & Other      & Truth     & Production \\
+  \cline[dotted]{2-3}
+  Real   & Symbolic   & Imaginary & Sinthome   \\
+  \SetHline{1,4}{2pt, blue}
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\section{Borders}\label{inner:borders}
+A rule and a border are different concepts in \pkg{tabularray}: a rule is a \emph{line} drawn in a table while a border is the \emph{position} of that line and the space on either side.
+This distinction allows spacing between rows or columns to be adjusted even when no rule is present. It also provides a natural place in the interface for properties of that position, such as a page break if so desired.
+
+\begin{entry}[type=key, new=2022A]{hborder, vborder}
+  \begin{syntax}
+    \keysel{hborder}{i}[\{\val{\arg{keys}}\}] \\
+    \keysel{vborder}{j}[\{\val{\arg{keys}}\}]
+  \end{syntax}
+
+  \key{hborder, vborder} specify a border as a whole. Border value of \val{1} is above row 1 or to the left of column 1. The same keys are available inside the table body as \code{\hborder} and \code{\vborder}, at the start of the row or column that follows the border.
+\end{entry}
+
+\begin{entry}[type=key, new=2022A]{%
+  abovespace,%
+  belowspace,%
+  leftspace,%
+  rightspace%
+}
+  \begin{syntax}
+    \keyval{abovespace}{\arg{dim}} \\
+    \keyval{belowspace}{\arg{dim}} \\
+    \keyval{leftspace}{\arg{dim}} \\
+    \keyval{rightspace}{\arg{dim}}
+  \end{syntax}
+
+  These keys set the space on either side of a border. For \key{hborder}, \key{abovespace} sets the \key{belowsep} of the row before the border. \key{belowspace} sets the \key{abovesep} of the row after it. For \key{vborder}, \key{leftspace} sets the \key{rightsep} of the column before the border. \key{rightspace} sets the \key{leftsep} of the column after it.
+
+  \begin{remark}
+    Each space key has a \vrb{+} variant, \key{abovespace+, belowspace+, leftspace+, rightspace+}, that adds to the current value instead of replacing it, as described for \key{rowsep} (\S\ref{inner:spacing}).
+  \end{remark}
+
+  \begin{demo}
+\begin{tblr}{hlines, vlines}
+  Beshno in ney & Chon shekâyat mikonad \\
+  Az jodâyi-hâ  & Hekâyat mikonad
+\end{tblr}
+
+\begin{tblr}{
+    hlines, vlines,
+    hborder{2} = {abovespace=8pt},
+    vborder{2} = {rightspace+=1em},
+}
+  Beshno in ney & Chon shekâyat mikonad \\
+  Az jodâyi-hâ  & Hekâyat mikonad
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2022A]{pagebreak}
+  \begin{syntax}
+    \keyval{pagebreak}{yes | no | auto}
+  \end{syntax}
+  \key{pagebreak} controls a page break at an \key{hborder} of a long table (default: \val{auto}), with \val{yes} assumed when no value is given.
+
+  \begin{demo}
+\begin{longtblr}[
+  caption = {A table with a page break}
+]{
+  hlines, vlines,
+  colspec = {X[c]},
+  width = 10cm,
+  hborder{3} = {pagebreak = yes}
+}
+  This day, O departed Spirit,\\
+  if thy Soul hath but come hither,\\
+  partake of this table\\
+  laden with delicacies,\\
+  and commune unto us\\
+  through this single cup of wine.
+\end{longtblr}
+  \end{demo}
+\end{entry}
+
+\clearpage
+\section{Table-wide Options}\label{inner:table}
+Not every table property belongs to a column or row. \pkg{Tabularray} thus offers options that affect the whole table. Because of the global nature of these options, great caution should be exercised.
+
+\begin{entry}[type=key, new=2021G]{stretch}
+  \begin{syntax}
+    \keyval{stretch}{\arg{num}}
+  \end{syntax}
+
+  \key{stretch} scales the strut added to every cell, which sets the minimum row height (default: \val{1}).
+  With \val{0}, there is no strut, so an exact row height can be set with \key{ht} to centre numbers vertically.
+  Without a strut, the rows shrink to the height of their text.
+
+  \begin{demo}
+\begin{tblr}{hlines}
+  Dawn & 05:40 \\
+  Dusk & 18:12
+\end{tblr}\quad
+\begin{tblr}{hlines, stretch=1.5}
+  Dawn & 05:40 \\
+  Dusk & 18:12
+\end{tblr}\quad
+\begin{tblr}{hlines, stretch=0}
+  Dawn & 05:40 \\
+  Dusk & 18:12
+\end{tblr}\quad
+\begin{tblr}{hlines, stretch=-1}
+  Dawn & 05:40 \\
+  Dusk & 18:12
+\end{tblr}
+  \end{demo}
+
+  \begin{remark}
+    A negative value such as \vrb{stretch=-1} removes struts as well (as seen above), but also removes the extra space above and below lists in cells (\issue{99}). Consequently, tables with \vrb{rowsep=0pt} may not work as intended.
+  \end{remark}
+  \begin{remark}
+    This replaces \LaTeX's \code{\arraystretch}.
+  \end{remark}
+\end{entry}
+
+\clearpage
+\begin{entry}[type=key, new=2021G, update={2022A}]{baseline}
+  \begin{syntax}
+  \keyval{baseline}{t | T | m | M | b | B | int }
+  \end{syntax}
+
+  \key{baseline} sets which part of the table lines up with the surrounding text (default: \val{m}).
+
+  \begin{keylist}{}
+  \kl[v]{t, b} & {The top or bottom edge of the table} \\
+  \kl[v]{T, B} & {The first or last row} \\
+  \kl[v]{m} & {The vertical middle of the table} \\
+  \kl[v]{M} & {The middle row, or the middle border if the row count is even} \\
+  % \kl[v]{\meta{int}} & {Row \val{int}} \\
+  \end{keylist}
+
+  \begin{demo}
+Base\begin{tblr}{hlines, baseline=t}
+  Law \\ Religion \\ Ideology
+\end{tblr}%
+Base\begin{tblr}{hlines, baseline=T}
+  Law \\ Religion \\ Ideology
+\end{tblr}%
+Base\begin{tblr}{hlines, baseline=B}
+  Law \\ Religion \\ Ideology
+\end{tblr}%
+Base\begin{tblr}{hlines, baseline=2}
+  Law \\ Religion \\ Ideology
+\end{tblr}%
+Base
+  \end{demo}
+
+  \begin{remark}
+    % #528 hborder bugged
+    \key{baseline} is also accepted as a bare key in \key{row} and \key{hborder}, to align on that row or border: \vrb{row{3} = {baseline}}. It is an outer key as well (see \S\ref{outer:placement}).
+  \end{remark}
+\end{entry}
+
+\clearpage
+\begin{entry}[type=key, new=2022D]{delimiter}
+  \begin{syntax}
+    \keyval{delimiter}{{\{left = \meta{delimiter}, right = \meta{delimiter}\}}}
+  \end{syntax}
+
+  \key{delimiter} wraps the whole table in a pair of stretchable delimiters, as \code{\left} and \code{\right} do. A full stop leaves that side empty. The first table below is wrapped in brackets, as a matrix would be, and the second has a brace on its left only.
+
+  \begin{demo}
+$\begin{tblr}{delimiter = {left = (, right = )}}
+  2 & 3 \\
+  6 & 7
+\end{tblr}$\quad
+\begin{tblr}{delimiter = {left = \lbrace, right = .}}
+  1 & 0 \\
+  0 & 1
+\end{tblr}
+  \end{demo}
+\end{entry}
+
+\begin{entry}[type=key, new=2025A]{name}
+  \begin{syntax}
+    \keyval{name}{\arg{text}}
+  \end{syntax}
+
+  \key{name} gives a name to the table, but has no visible effect of its own. In combination with \pkg{tikz} library, it is used to prefix node names with \vrb{tblr}\meta{name}\vrb{-}, so that drawings can address the nodes of a particular table (\S\ref{lib:tikz}).
+\end{entry}
+
+\clearpage
+\begin{entry}[type=key, new=2021L]{rowhead, rowfoot}
+  \begin{syntax}
+    \keyval{rowhead}{\arg{int}} \\
+    \keyval{rowfoot}{\arg{int}}
+  \end{syntax}
+
+  \key{rowhead} and \key{rowfoot} set how many of the first and last rows of a long table repeat on every page (default: \val{0}). They have no effect on a table that fits on one page. The table below breaks at the page boundary forced by \key{pagebreak}, and its first and last rows appear on both pages.
+
+  \begin{demo}
+    \begin{longtblr}[
+      caption = {Rows repeated across a page break},
+      ]{
+      hlines, vlines,
+      colspec = {X[l]X[l]}, width = 10cm,
+      rowhead = 1, rowfoot = 1,
+      row{1} = {font=\bfseries},
+      row{Z} = {font=\itshape},
+      hborder{3} = {pagebreak},
+    }
+      All great facts & Appear twice      \\
+      The first time  & As tragedy        \\
+      The second time & As farce          \\
+      Zeno            & My last cigarette
+    \end{longtblr}
+  \end{demo}
+\end{entry}
+
