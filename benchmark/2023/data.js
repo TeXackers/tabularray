@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1776494101554,
+  "lastUpdate": 1798211035363,
   "repoUrl": "https://github.com/TeXackers/tabularray",
   "entries": {
     "Tabularray Benchmark in TeX Live 2023": [
@@ -7308,6 +7308,48 @@ window.BENCHMARK_DATA = {
             "value": 0.26833034376907,
             "unit": "ratio",
             "extra": "current time : previous time = 1.4391822814941 : 5.3634719848633"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ihaugewuid@p.monash.edu",
+            "name": "Leothelion",
+            "username": "ponte-vecchio"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "547e4c2b0cf754b7915da830c120eb39fbf51e1b",
+          "message": "Merge pull request #684 from TeXackers/dev-version\n\n2026A",
+          "timestamp": "2026-12-26T02:01:11+11:00",
+          "tree_id": "e8a733e9d4d967813d0c665122961135635d9976",
+          "url": "https://github.com/TeXackers/tabularray/commit/547e4c2b0cf754b7915da830c120eb39fbf51e1b"
+        },
+        "date": 1798211034088,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "compile tabularray with pdflatex",
+            "value": 0.28002171157567,
+            "unit": "ratio",
+            "extra": "current time : previous time = 1.0568046569824 : 3.7740097045898"
+          },
+          {
+            "name": "compile tabularray with xelatex",
+            "value": 0.28090848743869,
+            "unit": "ratio",
+            "extra": "current time : previous time = 1.0460472106934 : 3.7238006591797"
+          },
+          {
+            "name": "compile tabularray with lualatex",
+            "value": 0.34914859411983,
+            "unit": "ratio",
+            "extra": "current time : previous time = 1.4945793151855 : 4.2806396484375"
           }
         ]
       }
