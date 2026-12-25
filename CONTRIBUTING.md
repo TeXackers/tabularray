@@ -3,13 +3,13 @@ Contribution to the Manual
 --------------------------
 
 - The source of the manual is in the `doc` folder.
-  The main file is `manual.tex`, and each chapter has its own file, such as `02-inner.tex`.
+  The main file is `tabularray.tex`, and each chapter has its own file, such as `02-inner.tex`.
 
-- To compile the manual, run `latexmk -pdf manual.tex` in the `doc` folder.
+- To compile the manual, run `latexmk -pdf tabularray.tex` in the `doc` folder.
   This uses pdfLaTeX, runs it as many times as needed and builds the index.
 
 - You cannot compile a chapter file on its own.
-  To check one chapter faster, comment out the other `\input` lines in `manual.tex`.
+  To check one chapter faster, comment out the other `\input` lines in `tabularray.tex`.
   Restore them before you commit.
 
 - Now you can create a pull request for your contribution.

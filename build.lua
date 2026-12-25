@@ -5,7 +5,7 @@ sourcefiles = {"tabularray.sty", "tabularray-20*.sty"}
 -- ship the committed manual and its source in the CTAN zip
 docfiledir = "./doc"
 docfiles   = {"*.tex", "tblrdoc.cls"}
-pdffiles   = {"manual.pdf"}
+pdffiles   = {"tabularray.pdf"}
 
 -- all files that match checksuppfiles in the supportdir are moved to build/test folder
 supportdir = "./testfiles"
