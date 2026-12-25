@@ -8,4 +8,4 @@ assignees: ''
 ---
 
 <!-- Please always use English here to make everyone easily read your issue -->
-<!-- For questions, you should ask them on https://github.com/lvjr/tabularray/discussions -->
+<!-- For questions, you should ask them on https://github.com/texackers/tabularray/discussions -->

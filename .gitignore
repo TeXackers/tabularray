@@ -1,2 +1,6 @@
 build
 .DS_Store
+
+*.tmp
+*.ilg
+*.synctex.gz
