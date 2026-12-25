@@ -118,10 +118,10 @@ local function bmRun(name)
   if isoldfirst then
     fileDelete("tabularray.sty")
     bmTestSome(oldtime, name)
-    fileCopy("../tabularray-dev.sty", "tabularray.sty")
+    fileCopy("../tabularray.sty", "tabularray.sty")
     bmTestSome(newtime, name)
   else
-    fileCopy("../tabularray-dev.sty", "tabularray.sty")
+    fileCopy("../tabularray.sty", "tabularray.sty")
     bmTestSome(newtime, name)
     fileDelete("tabularray.sty")
     bmTestSome(oldtime, name)
