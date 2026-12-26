@@ -1,0 +1,35 @@
+This is a generated file for the l3build validation system.
+Don't change this file in any respect.
+============================================================
+TEST 1: long table with only head and foot rows
+============================================================
+============================================================
+============================================================
+TEST 2: crop rowhead and rowfoot that are too large
+============================================================
+Package tabularray Warning: Not enough rows for `rowhead=2',
+(tabularray)                using `rowhead=1' instead on input line ....
+(tabularray)                Is the table missing some rows?
+Package tabularray Warning: Not enough rows for `rowfoot=2',
+(tabularray)                using `rowfoot=1' instead on input line ....
+(tabularray)                Is the table missing some rows?
+Package tabularray Warning: Not enough rows for `rowfoot=1',
+(tabularray)                using `rowfoot=0' instead on input line ....
+(tabularray)                Is the table missing some rows?
+Package tabularray Warning: Not enough rows for `rowfoot=2',
+(tabularray)                using `rowfoot=1' instead on input line ....
+(tabularray)                Is the table missing some rows?
+============================================================
+[1
+]
+============================================================
+TEST 3: no page break when head and foot rows fit on the page
+============================================================
+[2]
+============================================================
+============================================================
+TEST 4: page break when head rows do not fit on the page
+============================================================
+[3] [4]
+============================================================
+(long-014.aux)

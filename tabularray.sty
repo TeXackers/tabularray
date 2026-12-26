@@ -6639,11 +6639,29 @@
 \box_new:N \l__tblr_row_foot_box
 \dim_new:N \l__tblr_row_head_foot_dim
 
+\msg_new:nnn { tabularray } { crop-rowhead-rowfoot }
+  {
+    Not ~ enough ~ rows ~ for ~ `#1=#2', \\
+    using ~ `#1=#3' ~ instead ~ on ~ input ~ line ~ \msg_line_number:. \\
+    Is ~ the ~ table ~ missing ~ some ~ rows?
+  }
+
+%% #1: int to set; #2: key name (rowhead or rowfoot); #3: number of available rows
+\cs_new_protected:Npn \__tblr_set_row_head_foot_int:Nnn #1 #2 #3
+  {
+    %% The value of the key may be empty, so we append '+ 0'.
+    \int_set:Nn #1 { \__tblr_prop_item:ne { inner } {#2} + 0 }
+    \int_compare:nNnT {#1} > {#3}
+      {
+        \msg_warning:nneee { tabularray } { crop-rowhead-rowfoot }
+          {#2} { \int_use:N #1 } { \int_eval:n {#3} }
+        \int_set:Nn #1 {#3}
+      }
+  }
+
 \cs_new_protected:Npn \__tblr_build_row_head_foot:
   {
-    %% \lTblrRowHeadInt could not be empty, so we append '+ 0'.
-    \int_set:Nn \lTblrRowHeadInt
-      { \__tblr_prop_item:ne { inner } { rowhead } + 0 }
+    \__tblr_set_row_head_foot_int:Nnn \lTblrRowHeadInt { rowhead } { \c@rowcount }
     \int_compare:nNnTF { \lTblrRowHeadInt } > { 0 }
       {
         \__tblr_build_one_table:nnNN {1} { \lTblrRowHeadInt }
@@ -6651,9 +6669,9 @@
       }
       { \__tblr_build_one_hline:n {1} }
     \box_set_eq:NN \l__tblr_row_head_box \l__tblr_table_box
-    %% \lTblrRowFootInt could not be empty, so we append '+ 0'.
-    \int_set:Nn \lTblrRowFootInt
-      { \__tblr_prop_item:ne { inner } { rowfoot } + 0 }
+    %% A row must not be in both the head and the foot.
+    \__tblr_set_row_head_foot_int:Nnn \lTblrRowFootInt { rowfoot }
+      { \c@rowcount - \lTblrRowHeadInt }
     \int_compare:nNnTF { \lTblrRowFootInt } > { 0 }
       {
         \__tblr_build_one_table:nnNN
@@ -6989,7 +7007,8 @@
 %% #3: row dimension; #4: break page or not.
 \cs_new_protected:Npn \__tblr_get_next_table_rows:NNNN #1 #2 #3 #4
   {
-    \bool_set_true:N \l_tmpa_bool
+    %% No row to read when all rows are in the head and foot (#681).
+    \bool_set:Nn \l_tmpa_bool { \int_compare_p:nNn {#2} < {#1} }
     \dim_zero:N #3
     \bool_set_false:N #4
     \bool_while_do:Nn \l_tmpa_bool
