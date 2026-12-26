@@ -1050,12 +1050,13 @@ Rules can be declared in the specification or placed in the table body. These me
 \clearpage
 \begin{entry}[type=key, new=2027A]{rulefill}
   \begin{syntax}
-    \keyval{rulefill}{before | after | \arg{colour}}
+    \keyval{rulefill}{none | before | after | \arg{colour}}
   \end{syntax}
 
   A rule spans the full width of the table, even when nothing is drawn. This leaves gaps between coloured cells where the rule is missing, dashed, or thinner than the rest of the line (\issue{215}). \key{rulefill} colours these gaps and the space between double rules. By default, these spaces are not filled.
 
   \begin{keylist}{}
+    \kl[v]{none} & {Leave the gaps unfilled (default)} \\
     \kl[v]{before} & {Fill the gaps with the colour of the cell \emph{above/\/left} of the gap} \\
     \kl[v]{after}  & {Fill the gaps with the colour of the cell \emph{below/\/right} of the gap} \\
     \kl[v]{\arg{colour}} & {Fill the gaps with the given colour}

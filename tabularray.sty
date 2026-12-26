@@ -4021,6 +4021,7 @@
   {
     stretch = 1,
     rulesep = 2pt,
+    rulefill = none,
   }
 
 \prop_gset_from_keyval:Nn \g__tblr_initial_rows_prop
@@ -7277,7 +7278,7 @@
 
 %% Strategy for filling the gaps left by between-cell rules (#215)
 %%
-%%   rulefill = before | after | <named colour>
+%%   rulefill = none | before | after | <named colour>
 %%
 \tl_new:N \l__tblr_rulefill_tl
 \tl_new:N \l__tblr_rulefill_color_tl
@@ -7292,7 +7293,7 @@
 %% #1:code to build the fill, with its top at the current position
 \cs_new_protected:Npn \__tblr_put_rulefill:n #1
   {
-    \tl_if_empty:NF \l__tblr_rulefill_tl
+    \tl_if_eq:NNF \l__tblr_rulefill_tl \cTblrNoneTl
       {
         \hbox_set:Nn \l__tblr_rulefill_box {#1}
         \box_set_wd:Nn \l__tblr_rulefill_box { \c_zero_dim }
