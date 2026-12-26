@@ -7315,7 +7315,9 @@
         \int_step_inline:nn { \c@colcount }
           {
             \__tblr_get_rulefill_widths:n {##1}
-            \int_compare:nNnT {##1} > {1}
+            \bool_lazy_and:nnT
+              { \int_compare_p:nNn {##1} > {1} }
+              { \dim_compare_p:nNn { \l__tblr_rulefill_left_dim } > { \c_zero_dim } }
               {
                 \__tblr_get_rulefill_color:nene {#1} { \int_eval:n { ##1 - 1 } } {#1} {##1}
                 \__tblr_put_rulefill_rule:nnn { \l__tblr_rulefill_left_dim } { 0pt } {#2}
@@ -7337,29 +7339,32 @@
   {
     \tl_set:Ne \l__tblr_rulefill_ht_tl
       { \__tblr_spec_item:nn { hline } { [#1] / @hline-height } }
-    \hbox_overlap_right:n
+    \dim_compare:nNnT { \l__tblr_rulefill_ht_tl } > { \c_zero_dim }
       {
-        \int_step_inline:nn { \c@colcount }
+        \hbox_overlap_right:n
           {
-            \__tblr_get_rulefill_widths:n {##1}
-            \int_compare:nNnT {##1} > {1}
+            \int_step_inline:nn { \c@colcount }
               {
-                \__tblr_get_rulefill_color:nene {#2} { \int_eval:n { ##1 - 1 } } {#3} {##1}
+                \__tblr_get_rulefill_widths:n {##1}
+                \int_compare:nNnT {##1} > {1}
+                  {
+                    \__tblr_get_rulefill_color:nene {#2} { \int_eval:n { ##1 - 1 } } {#3} {##1}
+                    \__tblr_put_rulefill_rule:nnn
+                      { \l__tblr_rulefill_left_dim } {#4} { \l__tblr_rulefill_ht_tl }
+                  }
+                \skip_horizontal:N \l__tblr_rulefill_left_dim
+                \__tblr_get_rulefill_color:nnnn {#2} {##1} {#3} {##1}
                 \__tblr_put_rulefill_rule:nnn
-                  { \l__tblr_rulefill_left_dim } {#4} { \l__tblr_rulefill_ht_tl }
-              }
-            \skip_horizontal:N \l__tblr_rulefill_left_dim
-            \__tblr_get_rulefill_color:nnnn {#2} {##1} {#3} {##1}
-            \__tblr_put_rulefill_rule:nnn
-              {
-                \l__tblr_rulefill_outer_dim
-                  - \l__tblr_rulefill_left_dim - \l__tblr_rulefill_right_dim
-              }
-              {#4} { \l__tblr_rulefill_ht_tl }
-            \skip_horizontal:n
-              {
-                \l__tblr_rulefill_outer_dim
-                  - \l__tblr_rulefill_left_dim - \l__tblr_rulefill_right_dim
+                  {
+                    \l__tblr_rulefill_outer_dim
+                      - \l__tblr_rulefill_left_dim - \l__tblr_rulefill_right_dim
+                  }
+                  {#4} { \l__tblr_rulefill_ht_tl }
+                \skip_horizontal:n
+                  {
+                    \l__tblr_rulefill_outer_dim
+                      - \l__tblr_rulefill_left_dim - \l__tblr_rulefill_right_dim
+                  }
               }
           }
       }
@@ -7419,14 +7424,18 @@
       }
   }
 
+%% Don't issue colour commands for zero size gaps
 %% #1: width
 %% #2: distance from the top
 %% #3: height
 \cs_new_protected:Npn \__tblr_put_rulefill_rule:nnn #1 #2 #3
   {
-    \bool_lazy_or:nnF
-      { \tl_if_empty_p:N \l__tblr_rulefill_color_tl }
-      { \dim_compare_p:nNn {#1} < { \c_zero_dim } }
+    \bool_lazy_any:nF
+      {
+        { \tl_if_empty_p:N \l__tblr_rulefill_color_tl }
+        { ! \dim_compare_p:nNn {#1} > { \c_zero_dim } }
+        { ! \dim_compare_p:nNn {#3} > { \c_zero_dim } }
+      }
       {
         \hbox_overlap_right:n
           {
