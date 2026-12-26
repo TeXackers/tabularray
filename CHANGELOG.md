@@ -1,3 +1,13 @@
+# [v2027A] - Unreleased
+
+## Added
+
+- Warning message for `rowhead` and `rowfoot` values that exceed the number of rows (#681)
+
+## Fixed
+
+- Errors and early page breaks in long tables with only `rowhead` and `rowfoot` rows (#681)
+
 # [v2026A] - 2026-12-26
 
 Change of ownership to TeXackers team.

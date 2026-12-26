@@ -1,0 +1,67 @@
+\documentclass{article}
+
+\input{regression-test}
+
+% no captions, so that the log is the same for all engines
+\SetTblrOuter[longtblr]{label=none, entry=none}
+
+\begin{document}
+
+\START
+
+% issue #681: long tables where all rows are in the head and foot
+
+\BEGINTEST{long table with only head and foot rows}
+\begin{longtblr}{colspec={cc}, vlines, rowhead=1}
+  Head & Head
+\end{longtblr}
+\begin{longtblr}{colspec={cc}, vlines, rowfoot=1}
+  Foot & Foot
+\end{longtblr}
+\begin{longtblr}{colspec={cc}, vlines, rowhead=1, rowfoot=1}
+  Head & Head \\
+  Foot & Foot
+\end{longtblr}
+\ENDTEST
+
+\BEGINTEST{crop rowhead and rowfoot that are too large}
+\begin{longtblr}{colspec={cc}, vlines, rowhead=2}
+  One & One
+\end{longtblr}
+\begin{longtblr}{colspec={cc}, vlines, rowfoot=2}
+  One & One
+\end{longtblr}
+\begin{longtblr}{colspec={cc}, vlines, rowhead=1, rowfoot=1}
+  One & One
+\end{longtblr}
+\begin{longtblr}{colspec={cc}, vlines, rowhead=2, rowfoot=2}
+  One   & One \\
+  Two   & Two \\
+  Three & Three
+\end{longtblr}
+\ENDTEST
+
+\newpage
+
+\BEGINTEST{no page break when head and foot rows fit on the page}
+Page two
+\par\vspace*{16cm}
+\begin{longtblr}{colspec={cc}, vlines, rowhead=1, rowfoot=1, rows={ht=2cm}}
+  Head & Head \\
+  Foot & Foot
+\end{longtblr}
+Still page two
+\newpage
+\ENDTEST
+
+\BEGINTEST{page break when head rows do not fit on the page}
+Page three
+\par\vspace*{20cm}
+\begin{longtblr}{colspec={cc}, vlines, rowhead=1, rows={ht=3cm}}
+  Head & Head
+\end{longtblr}
+Page four
+\newpage
+\ENDTEST
+
+\end{document}
