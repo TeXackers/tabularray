@@ -391,7 +391,7 @@ These commands concern the spanning of cells across multiple rows and/or columns
 \section{Table-wide Options}\label{impatient:table}
 A few properties belong to the table as a whole and cannot be attributed to any column or row. Their keys are written directly in the \arg{inner spec}, and \S\ref{inner:table} examines them at length.
 
-\begin{entry}[type=key]{stretch, rulesep, baseline, delimiter, rowhead, rowfoot, name}
+\begin{entry}[type=key]{stretch, rulesep, rulefill, baseline, delimiter, rowhead, rowfoot, name}
   \begin{syntax}
 \code{\begin{tblr}}[\oarg{outer spec}]\{ \\
 \quad\keyval{stretch}{\arg{num}}, \\
@@ -404,6 +404,7 @@ A few properties belong to the table as a whole and cannot be attributed to any 
   \begin{keylist}{}
 \kl[k]{stretch} & {Scale of the strut added to every cell, which sets the least height of a row. Replaces \code{\arraystretch} (Default: \val{1})} \\
 \kl[k]{rulesep} & {Space between 2 rules drawn in the same place. Replaces \code{\doublerulesep} (Default: \val{2pt})} \\
+\kl[k]{rulefill} & {Colour of the gaps that rules leave between cells: \val{before, after}, or a colour name} \\
 \kl[k]{baseline} & {Part of the table that lines up with the surrounding text: \val{t, T, m, M, b, B}, or a row number (Default: \val{m})} \\
 \kl[k]{delimiter} & {Stretching delimiters, e.g.\ \vrb{{delimiter = {left = (, right = )}}}} \\
 \kl[k]{rowhead} & {Number of first rows that repeat on every page of a long table (Default: \val{0})} \\
