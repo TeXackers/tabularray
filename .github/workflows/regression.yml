@@ -4,15 +4,15 @@ on: [push, pull_request]
 
 jobs:
   regression:
-    if: >-
-      github.event_name == 'push' ||
-      github.event.pull_request.head.repo.full_name != github.repository
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu, windows]
-        config: [build, confighook] # checkconfigs in build.lua
-    name: ${{matrix.os}} ${{matrix.config}}
+        # checkconfigs in build.lua
+        # confighook only on PR
+        config: ${{fromJSON(github.event_name == 'push' && '["build"]' || '["build", "confighook"]')}}
+        tests: ["l*", "[!l]*"]
+    name: ${{matrix.os}} ${{matrix.config}} ${{matrix.tests}}
     runs-on: ${{matrix.os}}-latest
     steps:
     - uses: actions/checkout@v6
@@ -23,8 +23,10 @@ jobs:
         packages: ppmcheckpdf
         update-all-packages: true
     - name: Test tabularray with l3build
+      shell: bash
       run: |
-        l3build check --debug --halt-on-error --show-log-on-error -c ${{matrix.config}}
+        tests=$(cd testfiles && basename -s .tex ${{matrix.tests}}.tex)
+        l3build check --debug --halt-on-error --show-log-on-error -c ${{matrix.config}} $tests
     - name: Install pdftoppm on Ubuntu
       if: matrix.os == 'ubuntu'
       run: |
@@ -41,7 +43,7 @@ jobs:
       if: matrix.os == 'windows'
       uses: actions/upload-artifact@v7
       with:
-        name: png-and-md5-${{matrix.config}}
+        name: png-and-md5-${{strategy.job-index}}
         path: |
           testfiles/*.png
           testfiles/*.md5
