@@ -1,0 +1,45 @@
+\documentclass{article}
+
+\input{regression-test}
+
+\geometry{paperheight=7cm}
+
+\NewTblrEnviron{MyTblr}
+\SetTblrInner[MyTblr]{
+  row{odd} = {bg=cyan!50}, row{even} = {bg=pink},
+  hlines = {2}{4pt}, vlines = {odd}{4pt},
+  rowhead = 1, rowfoot = 1,
+}
+\SetTblrOuter[MyTblr]{long, label=none, entry=none}
+
+\begin{document}
+
+\START
+
+%% The gaps next to rowhead and rowfoot depend on the rows of the page
+
+\BEGINTEST{long tables and rulefill=before} % issue #215
+\begin{MyTblr}{rulefill=before}
+  Head & Head & Head \\
+  2 & x & x \\
+  3 & x & x \\
+  4 & x & x \\
+  5 & x & x \\
+  Foot & Foot & Foot \\
+\end{MyTblr}
+\ENDTEST
+
+\newpage
+
+\BEGINTEST{long tables and rulefill=after}
+\begin{MyTblr}{rulefill=after}
+  Head & Head & Head \\
+  2 & x & x \\
+  3 & x & x \\
+  4 & x & x \\
+  5 & x & x \\
+  Foot & Foot & Foot \\
+\end{MyTblr}
+\ENDTEST
+
+\end{document}
