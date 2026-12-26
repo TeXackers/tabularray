@@ -8,11 +8,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu, windows]
-        # checkconfigs in build.lua
-        # confighook only on PR
         config: ${{fromJSON(github.event_name == 'push' && '["build"]' || '["build", "confighook"]')}}
-        tests: ["l*", "[!l]*"]
-    name: ${{matrix.os}} ${{matrix.config}} ${{matrix.tests}}
+        tests:
+        - {name: library + long, files: "l*"}
+        - {name: other suites, files: "[!l]*"}
+    name: ${{matrix.tests.name}} (${{matrix.os}}${{matrix.config == 'confighook' && ', hook' || ''}})
     runs-on: ${{matrix.os}}-latest
     steps:
     - uses: actions/checkout@v6
@@ -25,7 +25,7 @@ jobs:
     - name: Test tabularray with l3build
       shell: bash
       run: |
-        tests=$(cd testfiles && basename -s .tex ${{matrix.tests}}.tex)
+        tests=$(cd testfiles && basename -s .tex ${{matrix.tests.files}}.tex)
         l3build check --debug --halt-on-error --show-log-on-error -c ${{matrix.config}} $tests
     - name: Install pdftoppm on Ubuntu
       if: matrix.os == 'ubuntu'
