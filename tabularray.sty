@@ -2860,6 +2860,10 @@
               {
                 \__tblr_data_gput:neenn { cell }
                   { \l__tblr_i_tl } { \l__tblr_j_tl } { omit } {1}
+                %% Remember the cell which covers this one (needed for rulefill)
+                \__tblr_spec_gput:nee { hline }
+                  { [\l__tblr_i_tl][\l__tblr_j_tl] / @cover }
+                  { { \int_use:N \c@rownum } { \int_use:N \c@colnum } }
               }
             \int_compare:nNnF { \l__tblr_i_tl } = { \c@rownum }
               {
@@ -4151,6 +4155,7 @@
     belowsep .code:n = \tblr_set_every_row:nn { } { belowsep = #1 },
     rowsep .meta:n = { abovesep = #1, belowsep = #1 },
     rulesep .code:n = \__tblr_keys_gput:nn { rulesep } {#1},
+    rulefill .code:n = \__tblr_keys_gput:nn { rulefill } {#1},
     rowhead .code:n = \__tblr_keys_gput:nn { rowhead } {#1},
     rowfoot .code:n = \__tblr_keys_gput:nn { rowfoot } {#1},
     delimiter .code:n = \__tblr_set_delimiter:n {#1},
@@ -7076,6 +7081,7 @@
     \vbox_set:Nn \l__tblr_table_box
       {
         \box_use:N \l__tblr_table_head_box
+        \__tblr_put_page_rulefill:nn {#2} {#3}
         \__tblr_cover_two_vboxes:NN \l__tblr_row_head_box \l__tblr_table_box
         \box_use:N \l__tblr_row_foot_box
         \hrule height ~ 0pt
@@ -7086,6 +7092,47 @@
     \__tblr_hook_use:n { private/output/after }
   }
 \cs_generate_variant:Nn \__tblr_build_page_table:nnn { nee }
+
+%% Body rows adjacent to rowhead/rowfoot are different on every page, but
+%% the boxes of rowhead and rowfoot are built only once
+%% We put the fill here before these boxes and the body rows.
+%% #1: row from; #2: row to
+\cs_new_protected:Npn \__tblr_put_page_rulefill:nn #1 #2
+  {
+    \int_compare:nNnF {#1} > {#2}
+      {
+        \__tblr_put_rulefill:n
+          {
+            \int_compare:nNnT { \lTblrRowHeadInt } > {0}
+              {
+                \__tblr_build_rulefill_hline:eeee
+                  { \int_eval:n { \lTblrRowHeadInt + 1 } }
+                  { \int_use:N \lTblrRowHeadInt } {#1}
+                  {
+                    \dim_eval:n
+                      {
+                        \__tblr_box_height:N \l__tblr_row_head_box
+                        - \__tblr_spec_item:ne { hline }
+                            { [ \int_eval:n { \lTblrRowHeadInt + 1 } ] / @hline-height }
+                      }
+                  }
+              }
+            \int_compare:nNnT { \lTblrRowFootInt } > {0}
+              {
+                \__tblr_build_rulefill_hline:eeee
+                  { \int_eval:n { \c@rowcount - \lTblrRowFootInt + 1 } }
+                  {#2} { \int_eval:n { \c@rowcount - \lTblrRowFootInt + 1 } }
+                  {
+                    \dim_eval:n
+                      {
+                        \__tblr_box_height:N \l__tblr_row_head_box
+                        + \__tblr_box_height:N \l__tblr_table_box
+                      }
+                  }
+              }
+          }
+      }
+  }
 
 \dim_new:N \l__tblr_cover_box_a_dim
 \dim_new:N \l__tblr_cover_box_b_dim
@@ -7163,6 +7210,8 @@
 \cs_new_protected:Npn \__tblr_build_one_table:nnNN #1 #2 #3 #4
   {
     \box_clear:N \l__tblr_table_hlines_box
+    \tl_set:Ne \l__tblr_rulefill_tl
+      { \__tblr_prop_item:nn { inner } { rulefill } }
     \tblr_vbox_set:Nn \l__tblr_table_box
       {
         \int_step_variable:nnNn {#1} {#2} \l__tblr_i_tl
@@ -7172,7 +7221,18 @@
               { \bool_if_p:N #3 }
               { \__tblr_put_one_hline:n { \__tblr_build_hline:V \l__tblr_i_tl } }
             \tblr_hrule_ht:n { 0pt } % remove lineskip between hlines and rows
-            \__tblr_put_one_row:n { \__tblr_build_row:N \l__tblr_i_tl }
+            \__tblr_put_one_row:nn { \__tblr_build_row:N \l__tblr_i_tl }
+              {
+                \__tblr_build_rulefill_row:ee { \l__tblr_i_tl }
+                  { \dim_eval:n { \__tblr_box_height:N \l__tblr_row_box } }
+                \int_compare:nNnT { \l__tblr_i_tl } < {#2}
+                  {
+                    \__tblr_build_rulefill_hline:eeee
+                      { \int_eval:n { \l__tblr_i_tl + 1 } }
+                      { \l__tblr_i_tl } { \int_eval:n { \l__tblr_i_tl + 1 } }
+                      { \dim_eval:n { \__tblr_box_height:N \l__tblr_row_box } }
+                  }
+              }
             \tblr_hrule_ht:n { 0pt }
           }
         \bool_if:NT #4
@@ -7200,7 +7260,9 @@
       }
   }
 
-\cs_new_protected:Npn \__tblr_put_one_row:n #1
+%% #1: code to build the row
+%% #2: code for backfill (rulefill)
+\cs_new_protected:Npn \__tblr_put_one_row:nn #1 #2
   {
     \hbox_set:Nn \l__tblr_row_box {#1}
     \vbox_set:Nn \l__tblr_table_hlines_box
@@ -7209,7 +7271,169 @@
         \skip_vertical:n
           { \box_ht:N \l__tblr_row_box + \box_dp:N \l__tblr_row_box }
       }
+    \__tblr_put_rulefill:n {#2}
     \box_use:N \l__tblr_row_box
+  }
+
+%% Strategy for filling the gaps left by between-cell rules (#215)
+%%
+%%   rulefill = before | after | <named colour>
+%%
+\tl_new:N \l__tblr_rulefill_tl
+\tl_new:N \l__tblr_rulefill_color_tl
+\tl_new:N \l__tblr_rulefill_before_tl
+\tl_new:N \l__tblr_rulefill_after_tl
+\box_new:N \l__tblr_rulefill_box
+\dim_new:N \l__tblr_rulefill_left_dim
+\dim_new:N \l__tblr_rulefill_right_dim
+\dim_new:N \l__tblr_rulefill_outer_dim
+\tl_new:N \l__tblr_rulefill_ht_tl
+
+%% #1:code to build the fill, with its top at the current position
+\cs_new_protected:Npn \__tblr_put_rulefill:n #1
+  {
+    \tl_if_empty:NF \l__tblr_rulefill_tl
+      {
+        \hbox_set:Nn \l__tblr_rulefill_box {#1}
+        \box_set_wd:Nn \l__tblr_rulefill_box { \c_zero_dim }
+        \box_set_ht:Nn \l__tblr_rulefill_box { \c_zero_dim }
+        \box_set_dp:Nn \l__tblr_rulefill_box { \c_zero_dim }
+        \tblr_hrule_ht:n { 0pt }
+        \tblr_box_use:N \l__tblr_rulefill_box
+        \tblr_hrule_ht:n { 0pt }
+      }
+  }
+
+%% Fill the gaps from vlines in one row.
+%% #1: row number
+%% #2: row height
+\cs_new_protected:Npn \__tblr_build_rulefill_row:nn #1 #2
+  {
+    \hbox_overlap_right:n
+      {
+        \int_step_inline:nn { \c@colcount }
+          {
+            \__tblr_get_rulefill_widths:n {##1}
+            \int_compare:nNnT {##1} > {1}
+              {
+                \__tblr_get_rulefill_color:nene {#1} { \int_eval:n { ##1 - 1 } } {#1} {##1}
+                \__tblr_put_rulefill_rule:nnn { \l__tblr_rulefill_left_dim } { 0pt } {#2}
+              }
+            \skip_horizontal:n { \l__tblr_rulefill_outer_dim - \l__tblr_rulefill_right_dim }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__tblr_build_rulefill_row:nn { ee }
+
+%% Fill the gaps from hlines between two rows
+%% including where they meet vlines
+%% For longtblr, the two rows may not be consecutive
+%% #1: hline number
+%% #2: row above
+%% #3: row below
+%% #4: distance from the top
+\cs_new_protected:Npn \__tblr_build_rulefill_hline:nnnn #1 #2 #3 #4
+  {
+    \tl_set:Ne \l__tblr_rulefill_ht_tl
+      { \__tblr_spec_item:nn { hline } { [#1] / @hline-height } }
+    \hbox_overlap_right:n
+      {
+        \int_step_inline:nn { \c@colcount }
+          {
+            \__tblr_get_rulefill_widths:n {##1}
+            \int_compare:nNnT {##1} > {1}
+              {
+                \__tblr_get_rulefill_color:nene {#2} { \int_eval:n { ##1 - 1 } } {#3} {##1}
+                \__tblr_put_rulefill_rule:nnn
+                  { \l__tblr_rulefill_left_dim } {#4} { \l__tblr_rulefill_ht_tl }
+              }
+            \skip_horizontal:N \l__tblr_rulefill_left_dim
+            \__tblr_get_rulefill_color:nnnn {#2} {##1} {#3} {##1}
+            \__tblr_put_rulefill_rule:nnn
+              {
+                \l__tblr_rulefill_outer_dim
+                  - \l__tblr_rulefill_left_dim - \l__tblr_rulefill_right_dim
+              }
+              {#4} { \l__tblr_rulefill_ht_tl }
+            \skip_horizontal:n
+              {
+                \l__tblr_rulefill_outer_dim
+                  - \l__tblr_rulefill_left_dim - \l__tblr_rulefill_right_dim
+              }
+          }
+      }
+  }
+\cs_generate_variant:Nn \__tblr_build_rulefill_hline:nnnn { eeee }
+
+%% #1: column number
+\cs_new_protected:Npn \__tblr_get_rulefill_widths:n #1
+  {
+    \dim_set:Nn \l__tblr_rulefill_left_dim
+      { \__tblr_spec_item:nn { vline } { [#1] / @vline-width } }
+    \__tblr_get_col_outer_width_border_width:nNN {#1}
+      \l__tblr_rulefill_outer_dim \l__tblr_rulefill_right_dim
+  }
+
+%% Grab the colour to use for rulefilling
+%% #1: row before
+%% #2: column before
+%% #3: row after
+%% #4: column after
+\cs_new_protected:Npn \__tblr_get_rulefill_color:nnnn #1 #2 #3 #4
+  {
+    \__tblr_get_rulefill_cell:Nnn \l__tblr_rulefill_before_tl {#1} {#2}
+    \__tblr_get_rulefill_cell:Nnn \l__tblr_rulefill_after_tl {#3} {#4}
+    \tl_if_eq:NNTF \l__tblr_rulefill_before_tl \l__tblr_rulefill_after_tl
+      { \tl_clear:N \l__tblr_rulefill_color_tl } % inside a multispan cell
+      {
+        \str_case:VnF \l__tblr_rulefill_tl
+          {
+            { before }
+              { \__tblr_set_rulefill_color:N \l__tblr_rulefill_before_tl }
+            { after }
+              { \__tblr_set_rulefill_color:N \l__tblr_rulefill_after_tl }
+          }
+          { \tl_set_eq:NN \l__tblr_rulefill_color_tl \l__tblr_rulefill_tl }
+      }
+  }
+\cs_generate_variant:Nn \__tblr_get_rulefill_color:nnnn { nene }
+
+%% Get the cell at position {row}{col}
+%% #1: resulting tl
+%% #2: row no
+%% #3: column no
+\cs_new_protected:Npn \__tblr_get_rulefill_cell:Nnn #1 #2 #3
+  {
+    \tl_set:Ne #1 { \__tblr_spec_item:nn { hline } { [#2][#3] / @cover } }
+    \tl_if_empty:NT #1 { \tl_set:Ne #1 { {#2} {#3} } }
+  }
+
+%% #1: tl with "{row}{col}"
+\cs_new_protected:Npn \__tblr_set_rulefill_color:N #1
+  {
+    \tl_set:Ne \l__tblr_rulefill_color_tl
+      {
+        \__tblr_data_item:neen { cell }
+          { \tl_item:Nn #1 {1} } { \tl_item:Nn #1 {2} } { background }
+      }
+  }
+
+%% #1: width
+%% #2: distance from the top
+%% #3: height
+\cs_new_protected:Npn \__tblr_put_rulefill_rule:nnn #1 #2 #3
+  {
+    \bool_lazy_or:nnF
+      { \tl_if_empty_p:N \l__tblr_rulefill_color_tl }
+      { \dim_compare_p:nNn {#1} < { \c_zero_dim } }
+      {
+        \hbox_overlap_right:n
+          {
+            \color { \l__tblr_rulefill_color_tl }
+            \vrule width \dim_eval:n {#1}
+              height \dim_eval:n { - #2 } depth \dim_eval:n { #2 + #3 }
+          }
+      }
   }
 
 %% #1: hline number

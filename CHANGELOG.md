@@ -1,3 +1,9 @@
+# [v2027A] - Unreleased
+
+## Added
+
+- `rulefill` key to colour the gaps between cells resulting from rules (#215)
+
 # [v2026A] - 2026-12-26
 
 Change of ownership to TeXackers team.

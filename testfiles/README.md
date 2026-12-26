@@ -43,6 +43,8 @@
 | `hvline-003` | `leftpos`, `rightpos`, `abovepos`, `belowpos`, `\hline` and `\cline` |
 | `hvline-004` | `text` |
 | `hvline-005` | default rule widths and colors (#102, #172, #527) |
+| `hvline-008` | `rulefill` test (#215) |
+| `hvline-009` | `rulefill` using MWE from #215 |
 
 # Test files for libraries
 
@@ -89,6 +91,7 @@
 | `long-010` | long tables and `label=none` option |
 | `long-011` | forbid page breaks inside multirow cells (#442) |
 | `long-012` | unexpected new page in long tabularray (#536) |
+| `long-013` | long tables and `rulefill` option (#215) |
 
 # Test files for rows and columns
 

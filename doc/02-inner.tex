@@ -1047,6 +1047,48 @@ Rules can be declared in the specification or placed in the table body. These me
   \end{demo}
 \end{entry}
 
+\clearpage
+\begin{entry}[type=key, new=2027A]{rulefill}
+  \begin{syntax}
+    \keyval{rulefill}{before | after | \arg{colour}}
+  \end{syntax}
+
+  A rule spans the full width of the table, even when nothing is drawn. This leaves gaps between coloured cells where the rule is missing, dashed, or thinner than the rest of the line (\issue{215}). \key{rulefill} colours these gaps and the space between double rules. By default, these spaces are not filled.
+
+  \begin{keylist}{}
+    \kl[v]{before} & {Fill the gaps with the colour of the cell \emph{above/\/left} of the gap} \\
+    \kl[v]{after}  & {Fill the gaps with the colour of the cell \emph{below/\/right} of the gap} \\
+    \kl[v]{\arg{colour}} & {Fill the gaps with the given colour}
+  \end{keylist}
+
+  \begin{demo}
+\SetTblrInner{
+  row{1} = {bg = cyan!80}, row{2} = {bg = blue!80},
+  hline{2} = {2}{4pt, yellow}, vline{2} = {1}{4pt, yellow},
+}
+\begin{tblr}{}
+  Sweden & \\ & IKEA
+\end{tblr}
+\quad
+\begin{tblr}{rulefill = before}
+  Sweden & \\ & IKEA
+\end{tblr}
+\quad
+\begin{tblr}{rulefill = after}
+  Sweden & \\ & IKEA
+\end{tblr}
+\quad
+\begin{tblr}{rulefill = red}
+  Sweden & \\ & IKEA
+\end{tblr}
+  \end{demo}
+
+  \begin{remark}
+    Outer borders of a table are not filled because they are not between two cells. A \key{bgcolor} setting for a rule is drawn over the fill.
+  \end{remark}
+\end{entry}
+
+\clearpage
 \begin{entry}[type=code, new=2021A, update={2021D,2021E,2021F}]{hline, cline, SetHline, SetHlines, vline, rline, SetVline, SetVlines}
   \begin{syntax}
     \key{\hline}[\oarg{style}] \\
