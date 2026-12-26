@@ -313,7 +313,7 @@ Repeating the same settings for each table can lead to differences. A theme lets
 
 \begin{entry}[type=key, new=2021L]{theme}
   \begin{syntax}
-    \keyval{theme}{\arg{name}}
+    \keyval{theme}{\arg{name} | empty | tblr}
   \end{syntax}
 
   \key{theme} applies template and style settings defined with \code{\NewTblrTheme}. This lets tables share a uniform look.
@@ -341,6 +341,39 @@ Repeating the same settings for each table can lead to differences. A theme lets
   Fog\TblrNote{a} & Niebla
 \end{talltblr}
   \end{demo}
+\end{entry}
+
+\clearpage
+\begin{entry}[type=value, new=2027A]{empty, tblr}
+  \val{empty} and \val{tblr} are built-in themes that typeset only the body of the table (\issue{634}). These are meant for a \env{longtblr} that should break across pages without a caption, continuation text or notes.
+
+  \begin{keylist}{}
+    \kl[v]{empty} & {Keeps the default alignment of a \env{longtblr} and the space around it} \\
+    \kl[v]{tblr} & {Makes the table look like a \env{tblr} in a paragraph of its own: it starts at the left margin, with no extra space above or below} \\
+  \end{keylist}
+
+  Both themes select the \val{empty} template for the header and footer (\S\ref{ext:templates}), and also set \key{entry} and \key{label} to \val{none}, so that the table is not numbered nor added to the list of tables. The theme \val{tblr} sets \key{halign}, \key{presep} and \key{postsep} as well. To change any of these keys, add it after \key{theme}, as in \vrb{[theme=tblr, c]}.
+
+  \begin{demo}
+\begin{longtblr}[theme = empty]{
+  hlines, colspec = {X[c]X[c]}, width = 6cm,
+}
+  Hail  & Granizo \\
+  Frost & Escarcha
+\end{longtblr}
+Text between the tables.
+
+\begin{longtblr}[theme = tblr]{
+  hlines, colspec = {X[c]X[c]}, width = 6cm,
+}
+  Hail  & Granizo \\
+  Frost & Escarcha
+\end{longtblr}
+  \end{demo}
+
+  \begin{remark}
+    If you define your own theme called \val{empty} or \val{tblr} with \code{\NewTblrTheme}, it will replace the built-in theme.
+  \end{remark}
 \end{entry}
 
 \clearpage

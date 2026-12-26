@@ -89,6 +89,7 @@
 | `long-010` | long tables and `label=none` option |
 | `long-011` | forbid page breaks inside multirow cells (#442) |
 | `long-012` | unexpected new page in long tabularray (#536) |
+| `long-013` | long tables with `empty` and `tblr` themes (#634) |
 
 # Test files for rows and columns
 
