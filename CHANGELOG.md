@@ -1,3 +1,11 @@
+# [v2027A] - Unreleased
+
+## Added
+
+- Built-in themes to typeset only the table body, without a caption, notes, table number or list of tables entry (#634)
+  - `empty` keeps the usual spacing and alignment of `longtblr`
+  - `tblr` makes a `longtblr` look like the `tblr` environment
+
 # [v2026A] - 2026-12-26
 
 Change of ownership to TeXackers team.

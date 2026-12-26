@@ -1,0 +1,59 @@
+%  -*- coding: utf-8 -*-
+\documentclass[12pt]{article}
+
+\input{regression-test}
+\geometry{a6paper,margin=15mm}
+
+\begin{document}
+
+\START
+
+\BEGINTEST{testing `theme=empty`} % issue #634
+\listoftables
+\begin{longtblr}[theme=empty, caption=Hidden, remark{Note}=Hidden]{colspec={XXXX}, hlines}
+   1 &  1  &  1  &  1 \\
+   2 &  2  &  2  &  2 \\ \pagebreak
+   3 &  3  &  3  &  3 \\ \pagebreak
+   4 &  4  &  4  &  4 \\
+\end{longtblr}
+\typeout{Table counter: \thetable}
+\begin{longtblr}[caption=Title]{colspec={XXXX}, hlines}
+   1 &  1  &  1  &  1 \\
+\end{longtblr}
+\typeout{Table counter: \thetable}
+\ENDTEST
+
+\BEGINTEST{testing `theme=tblr`}
+Text
+\begin{longtblr}[theme=tblr, caption=Hidden, remark{Note}=Hidden]{colspec={XXXX}, hlines}
+   1 &  1  &  1  &  1 \\
+   2 &  2  &  2  &  2 \\ \pagebreak
+   3 &  3  &  3  &  3 \\
+\end{longtblr}
+Text
+\begin{longtblr}[theme=tblr, c]{hlines}
+   1 &  1  &  1  &  1 \\
+\end{longtblr}
+Text
+\typeout{Table counter: \thetable}
+% total height should be the same as that of tblr
+\newcommand\TestHeight{%
+  \setbox0=\vbox{Text\par
+    \begin{tblr}{hlines} 1 & 1 \\ 2 & 2 \\ \end{tblr}\par Text}%
+  \setbox2=\vbox{Text\par
+    \begin{longtblr}[theme=tblr]{hlines} 1 & 1 \\ 2 & 2 \\ \end{longtblr}\par Text}%
+  \typeout{Height difference: \the\dimexpr\ht0+\dp0-\ht2-\dp2\relax}%
+}
+\TestHeight
+{\setlength{\parskip}{7pt}\TestHeight}
+\ENDTEST
+
+\BEGINTEST{testing user theme named `empty`}
+\NewTblrTheme{empty}{\SetTblrStyle{caption-tag}{font=\bfseries}}
+\begin{longtblr}[theme=empty, caption=Title]{colspec={XXXX}, hlines}
+   1 &  1  &  1  &  1 \\
+\end{longtblr}
+\typeout{Table counter: \thetable}
+\ENDTEST
+
+\end{document}

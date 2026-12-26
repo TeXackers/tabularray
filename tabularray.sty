@@ -4225,10 +4225,32 @@
       }
   }
 
+%% Themes from \NewTblrTheme take priority over builtin ones so as to 
+%% not affect themes named `empty' or `tblr'
 \cs_new_protected:Npn \__tblr_use_theme:n #1
   {
     \ignorespaces
-    \tl_use:c { g__tblr_theme_ #1 _code_tl }
+    \tl_if_exist:cTF { g__tblr_theme_ #1 _code_tl }
+      { \tl_use:c { g__tblr_theme_ #1 _code_tl } }
+      { \tl_use:c { c__tblr_theme_ #1 _code_tl } }
+  }
+
+%% #634
+%% empty: only typeset table body, but keep the spacing of long tables
+\tl_const:Nn \c__tblr_theme_empty_code_tl
+  {
+    \SetTblrTemplate { head, foot } { empty }
+    \__tblr_outer_gput_spec:nn { entry } { none }
+    \__tblr_outer_gput_spec:nn { label } { none }
+  }
+
+%% tblr: also make position and spacing the same as a tblr in its own paragraph
+\tl_const:Nn \c__tblr_theme_tblr_code_tl
+  {
+    \tl_use:N \c__tblr_theme_empty_code_tl
+    \__tblr_outer_gput_spec:nn { halign } { l }
+    \__tblr_outer_gput_spec:ne { presep } { \skip_eval:n { \lineskip + \parskip } }
+    \__tblr_outer_gput_spec:ne { postsep } { \skip_eval:n { \lineskip } }
   }
 
 \cs_new_protected:Npn \__tblr_init_table_outer_spec:
