@@ -3,8 +3,17 @@ name: Run regression tests in TeX Live
 on: [push, pull_request]
 
 jobs:
-  build-ubuntu:
-    runs-on: ubuntu-latest
+  regression:
+    if: >-
+      github.event_name == 'push' ||
+      github.event.pull_request.head.repo.full_name != github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu, windows]
+        config: [build, confighook] # checkconfigs in build.lua
+    name: ${{matrix.os}} ${{matrix.config}}
+    runs-on: ${{matrix.os}}-latest
     steps:
     - uses: actions/checkout@v6
     - name: Install TeX Live
@@ -15,37 +24,24 @@ jobs:
         update-all-packages: true
     - name: Test tabularray with l3build
       run: |
-        l3build check --debug --halt-on-error --show-log-on-error
-    - name: Install pdftoppm
+        l3build check --debug --halt-on-error --show-log-on-error -c ${{matrix.config}}
+    - name: Install pdftoppm on Ubuntu
+      if: matrix.os == 'ubuntu'
       run: |
         sudo apt-get update
         sudo apt-get install poppler-utils
-    - name: Test tabularray with ppmcheckpdf
-      run: |
-        ppmcheckpdf check
-  build-windows:
-    runs-on: windows-latest
-    steps:
-    - uses: actions/checkout@v6
-    - name: Install TeX Live
-      uses: TeX-Live/setup-texlive-action@v4
-      with:
-        package-file: .github/workflows/texlive-package.txt
-        packages: ppmcheckpdf
-        update-all-packages: true
-    - name: Test tabularray with l3build
-      run: |
-        l3build check --debug --halt-on-error --show-log-on-error
-    - name: Install pdftoppm
+    - name: Install pdftoppm on Windows
+      if: matrix.os == 'windows'
       run: |
         tlmgr install wintools.windows
     - name: Test tabularray with ppmcheckpdf
       run: |
-        ppmcheckpdf check
+        ppmcheckpdf check -c ${{matrix.config}}
     - name: Upload png and md5
+      if: matrix.os == 'windows'
       uses: actions/upload-artifact@v7
       with:
-        name: png-and-md5
+        name: png-and-md5-${{matrix.config}}
         path: |
           testfiles/*.png
           testfiles/*.md5
