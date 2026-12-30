@@ -1339,10 +1339,20 @@
     \tl_set:Ne \lTblrChildIndexTl
       { \int_eval:n { \int_max:nn { \lTblrChildTotalInt - 1 } { 1 } } }
   }
+
+%% Raise inappropriate usage of child indexer like Z[-n]
+\msg_new:nnn { tabularray } { child-index-from-end }
+  { Child ~ indexer ~ Z[#1] ~ is ~ out ~ of ~ range ~ and ~ ignored: ~ Z[n] ~ counts ~ from ~ the ~ end, ~ starting ~ at ~ Z[1] ~ \msg_line_context:}
+
+%% #1 can be an integer expression
 \NewTblrChildIndexer {Z} [1] [1]
   {
-    \tl_set:Ne \lTblrChildIndexTl
-      { \int_eval:n { \int_max:nn { \lTblrChildTotalInt + 1 - #1 } { 1 } } }
+    \int_compare:nNnTF {#1} < {1}
+      { \msg_warning:nnn { tabularray } { child-index-from-end } {#1} }
+      {
+        \tl_set:Ne \lTblrChildIndexTl
+          { \int_eval:n { \int_max:nn { \lTblrChildTotalInt + 1 - (#1) } { 1 } } }
+      }
   }
 
 \NewTblrChildSelector { odd } [1] [1]
@@ -1440,18 +1450,8 @@
 
 \cs_new_protected:Npn \__tblr_child_run_selector:n #1
   {
-    % #1 can be of the form odd[4] or every[2]{4}{-3}, but cs_if_exists needs only the macro name
-    % therefore we use the fact that child selectors can only be alphabetic
-    \regex_extract_once:nnN { ^([a-zA-Z]+) } { #1 } \l_tmpa_seq
-    \exp_args:Nx \cs_if_exist:cTF {__tblr_child_selector_ \seq_item:Nn \l_tmpa_seq {1}}
-    {
-      \tl_rescan:ne { \cctab_select:N \c_code_cctab }
-        { \c_backslash_str __tblr_child_selector_ #1 }
-      \scan_stop: % for selectors with only optional arguments
-    }
-    {
-      \msg_warning:nnn {tabularray} {unknown-child-class} {#1}
-    }
+    \__tblr_child_run:nnn { selector } {#1}
+      { \msg_warning:nnn { tabularray } { unknown-child-class } {#1} }
   }
 
 \msg_new:nnn { tabularray } { unknown-child-id }
@@ -1459,31 +1459,73 @@
 
 \cs_new_protected:Npn \__tblr_child_run_indexer:n #1
   {
-    \tl_rescan:ne { \cctab_select:N \c_code_cctab }
-      {
-        \cs_if_exist:cTF {__tblr_child_indexer_ #1}
-          {
-            \c_backslash_str __tblr_child_indexer_ #1
-          }
-          {
-            \msg_warning:nnn {tabularray} {unknown-child-id} {#1}
-          }
-      }
-    \scan_stop: % for indexers with only optional arguments
+    % Do not reuse the index left by the previous one
+    \tl_clear:N \lTblrChildIndexTl
+    \__tblr_child_run:nnn { indexer } {#1}
+      { \msg_warning:nnn { tabularray } { unknown-child-id } {#1} }
   }
 \cs_generate_variant:Nn \__tblr_child_run_indexer:n { V }
+
+%% Everything before the first '[' or '{'
+%% Account for mismatching brackets
+\regex_const:Nn \c__tblr_child_name_args_regex
+  { ^ ( [^\[\{]+ ) ( (?: [^\[] | \[ [^\]]* \] )* ) $ }
+\seq_new:N \l__tblr_child_name_args_seq
+\tl_new:N \l__tblr_child_name_tl
+
+%% #1: indexer or selector; #2: name with optional arguments; #3: run if name is unknown.
+\cs_new_protected:Npn \__tblr_child_run:nnn #1 #2 #3
+  {
+    \regex_extract_once:NnN \c__tblr_child_name_args_regex {#2}
+      \l__tblr_child_name_args_seq
+    \tl_set:Ne \l__tblr_child_name_tl
+      { \seq_item:Nn \l__tblr_child_name_args_seq {2} }
+    \tl_trim_spaces:N \l__tblr_child_name_tl
+    \tl_put_left:Nn \l__tblr_child_name_tl { __tblr_child_ #1 _ }
+    \cs_if_exist:cTF { \l__tblr_child_name_tl }
+      {
+        \tl_rescan:ne { \cctab_select:N \c_code_cctab }
+          {
+            \c_backslash_str use:c { \c_backslash_str l__tblr_child_name_tl }
+            \seq_item:Nn \l__tblr_child_name_args_seq {3}
+          }
+        \scan_stop: % for names with only optional arguments
+      }
+      {#3}
+  }
 
 \seq_new:N \l__tblr_child_item_seq
 \tl_new:N \l__tblr_child_from_tl
 \tl_new:N \l__tblr_child_to_tl
 
+%% Split a range at first '-'
 \cs_new_protected:Npn \__tblr_child_split_item:n #1
   {
     \seq_set_split:Nnn  \l__tblr_child_item_seq {-} {#1}
-    \tl_set:Ne \l__tblr_child_from_tl
-      { \seq_item:Nn \l__tblr_child_item_seq {1} }
-    \tl_set:Ne \l__tblr_child_to_tl
-      { \seq_item:Nn \l__tblr_child_item_seq {2} }
+    \__tblr_child_split_next:N \l__tblr_child_from_tl
+    \__tblr_child_split_next:N \l__tblr_child_to_tl
+  }
+
+\regex_const:Nn \c__tblr_child_open_bracket_regex { \[ [^\]]* $ }
+
+\cs_new_protected:Npn \__tblr_child_split_next:N #1
+  {
+    \seq_pop_left:NNF \l__tblr_child_item_seq #1 { \tl_clear:N #1 }
+    \__tblr_child_split_join:N #1
+  }
+
+%% Reconstruct argument with `-'
+\cs_new_protected:Npn \__tblr_child_split_join:N #1
+  {
+    \seq_if_empty:NF \l__tblr_child_item_seq
+      {
+        \exp_args:NNV \regex_match:NnT \c__tblr_child_open_bracket_regex #1
+          {
+            \seq_pop_left:NN \l__tblr_child_item_seq \l_tmpa_tl
+            \tl_put_right:Ne #1 { - \exp_not:V \l_tmpa_tl }
+            \__tblr_child_split_join:N #1
+          }
+      }
   }
 
 \cs_new_protected:Npn \__tblr_child_parse_indexer_to:N #1
@@ -1493,7 +1535,9 @@
       {
         \__tblr_tl_if_digit:eF { \tl_head:N \l__tblr_child_to_tl }
           { \__tblr_child_run_indexer_to: }
-        #1
+        % Skip if either end is an unknown indexer
+        \tl_if_empty:NF \l__tblr_child_from_tl
+          { \tl_if_empty:NF \l__tblr_child_to_tl {#1} }
       }
   }
 
