@@ -34,8 +34,8 @@ jobs:
     - name: Install pdftoppm on Ubuntu
       if: matrix.os == 'ubuntu'
       run: |
-        sudo apt-get update
-        sudo apt-get install poppler-utils
+        install() { sudo apt-get install -y --no-install-recommends poppler-utils; }
+        install || { sudo apt-get update && install; }
     - name: Test tabularray with ppmcheckpdf
       run: |
         ppmcheckpdf check -c ${{matrix.config}}
