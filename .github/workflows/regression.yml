@@ -20,7 +20,11 @@ jobs:
       uses: TeX-Live/setup-texlive-action@v4
       with:
         package-file: .github/workflows/texlive-package.txt
-        packages: ppmcheckpdf
+        packages: |
+          ppmcheckpdf
+          ${{ matrix.os == 'windows' && 'wintools.windows' || '' }}
+        repository: https://mirror.ctan.org/systems/texlive/tlnet/
+        version: latest
         update-all-packages: true
     - name: Test tabularray with l3build
       shell: bash
@@ -32,10 +36,6 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install poppler-utils
-    - name: Install pdftoppm on Windows
-      if: matrix.os == 'windows'
-      run: |
-        tlmgr install wintools.windows
     - name: Test tabularray with ppmcheckpdf
       run: |
         ppmcheckpdf check -c ${{matrix.config}}
