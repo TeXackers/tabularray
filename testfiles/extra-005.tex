@@ -4,6 +4,19 @@
 
 \setlength{\parindent}{0pt}
 
+\newcommand\two{2}
+
+\ExplSyntaxOn
+\NewTblrChildIndexer{Mid}[2][1]
+  {
+    \tl_set:Ne \lTblrChildIndexTl { \int_eval:n { #1 + #2 } }
+  }
+\NewTblrChildIndexer{Diag}[1][1]
+  {
+    \tl_set:Ne \lTblrChildIndexTl { { \int_eval:n {#1} } { \int_eval:n {#1} } }
+  }
+\ExplSyntaxOff
+
 \begin{document}
 
 \hrule\bigskip
@@ -86,6 +99,166 @@
   6 & 2 & 3 & 4 & 5 & \SetChild{classh=bar}6 & 7 & 8 \\
   7 & 2 & 3 & 4 & 5 & 6 & \SetChild{classv=baz}7 & 8 \\
   8 & 2 & 3 & 4 & 5 & 6 & 7 & \SetChild{class*=qux} 8 \\
+\end{tblr}
+\ENDTEST
+
+\newpage
+
+\BEGINTEST{child indexers with arguments} % issue #694
+% the first cell of each row shows the columns to be coloured in that row
+\begin{tblr}{
+  rowsep=0pt, column{1}={font=\ttfamily},
+  cell{1}{Z[1]} = {bg=cyan},
+  cell{2}{Z[2]} = {bg=cyan},
+  cell{3}{2-Z[2]} = {bg=cyan},
+  cell{4}{Z[4]-Z[3]} = {bg=cyan},
+  cell{5}{Z[4]-8} = {bg=cyan},
+  cell{6}{Z[2]-Z[4]} = {bg=cyan},
+  cell{7}{Z[99]} = {bg=cyan},
+  cell{8}{Z [2]} = {bg=cyan},
+  cell{9}{2 - Z[2]} = {bg=cyan},
+  cell{10}{Z[\two]} = {bg=cyan},
+  cell{11}{3,Z[4]-Z[3],every[2]{7}{-1}} = {bg=cyan},
+  cell{12}{Mid{5}} = {bg=cyan},
+  cell{13}{Mid[3]{5}} = {bg=cyan},
+  cell{14}{Mid{1}-Mid[3]{1}} = {bg=cyan},
+  cell{15}{U-Mid[3]{5}} = {bg=cyan},
+  cell{16}{Z[1+1]} = {bg=cyan},
+  cell{17}{Z[3-1]} = {bg=cyan},
+  cell{18}{Z[5-1]-Z[1+1]} = {bg=cyan},
+  cell{19}{2-Z[5-2-1]} = {bg=cyan},
+  cell{20}{Mid[-1]{5}} = {bg=cyan},
+  cell{21}{Mid[-1]{5}-Z[3-1]} = {bg=cyan},
+  cell{22}{Mid{-1+3}-4} = {bg=cyan},
+}
+  Z[1]                         & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z[2]                         & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  2-Z[2]                       & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z[4]-Z[3]                    & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z[4]-8                       & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z[2]-Z[4]                    & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z[99]                        & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z [2]                        & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  2 - Z[2]                     & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z[\string\two]               & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  3,Z[4]-Z[3],every[2]\string{7\string}\string{-1\string} & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Mid\string{5\string}                     & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Mid[3]\string{5\string}                  & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Mid\string{1\string}-Mid[3]\string{1\string}         & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  U-Mid[3]\string{5\string}                & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z[1+1]                       & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z[3-1]                       & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z[5-1]-Z[1+1]                & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  2-Z[5-2-1]                   & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Mid[-1]\string{5\string}     & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Mid[-1]\string{5\string}-Z[3-1] & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Mid\string{-1+3\string}-4    & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\end{tblr}
+\ENDTEST
+
+\bigskip\hrule\bigskip
+
+\BEGINTEST{child indexers with arguments in other keys} % issue #694
+\begin{tblr}{
+  hline{1,Z[1]} = {2-Z[2]}{solid},
+  hline{Z[2]} = {red},
+  vline{2-Z[2]} = {Z[3]-Z[2]}{blue},
+  row{Z[2]} = {bg=yellow},
+  column{Z[3]-Z[2]} = {fg=red},
+  cell{Z[1]}{Z[1]} = {cmd=\fbox}
+}
+  1 & 2 & 3 & 4 & 5 \\
+  2 & 2 & 3 & 4 & \begin{tblr}{cell{Z[2]}{Z[3]}={bg=cyan}}
+                    1 & 2 & 3 & 4 \\ 2 & 2 & 3 & 4 \\ 3 & 2 & 3 & 4
+                  \end{tblr} \\
+  3 & 2 & 3 & 4 & 5 \\
+  4 & 2 & 3 & 4 & 5 \\
+\end{tblr}
+\ENDTEST
+
+\newpage
+
+\BEGINTEST{unknown child names after known ones} % issue #694
+% only the last column is coloured, by 'Z', and nothing in the first two rows
+\begin{tblr}{
+  rowsep=0pt, column{1}={font=\ttfamily},
+  cell{1}{2-Missing} = {bg=cyan},
+  cell{2}{Missing-3} = {bg=cyan},
+  cell{3}{Z,Missing} = {bg=cyan},
+  cell{4}{Z,2-Missing} = {bg=cyan},
+  cell{5}{Z,Missing-3} = {bg=cyan},
+  cell{6}{Z,Missing-Missing} = {bg=cyan},
+  cell{7}{Z,Missing[2]} = {bg=cyan},
+  cell{8}{Z,Missing[2]-Z[2]} = {bg=cyan},
+  cell{9}{Z,2-Missing[2]} = {bg=cyan},
+  cell{10}{Z,missing[2]} = {bg=cyan},
+  cell{11}{Z,Zebra} = {bg=cyan},
+  cell{12}{Z,Z2} = {bg=cyan},
+  cell{13}{Z,2-Z2} = {bg=cyan},
+  cell{14}{Z,odd2} = {bg=cyan},
+  cell{15}{Z,2-odd} = {bg=cyan},
+  cell{16}{Z,Z[-1]} = {bg=cyan},
+  cell{17}{Z,Z[0]} = {bg=cyan},
+  cell{18}{Z,Z[1-2]} = {bg=cyan},
+  cell{19}{Z,2-Z[-1]} = {bg=cyan},
+  cell{20}{Z,Z[-1]-3} = {bg=cyan},
+  cell{21}{Z,Missing[-1]-Z[3-1]} = {bg=cyan},
+  cell{22}{Z,Z[1} = {bg=cyan},
+}
+  2-Missing                    & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Missing-3                    & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,Missing                    & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,2-Missing                  & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,Missing-3                  & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,Missing-Missing            & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,Missing[2]                 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,Missing[2]-Z[2]            & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,2-Missing[2]               & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,missing[2]                 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,Zebra                      & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,Z2                         & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,2-Z2                       & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,odd2                       & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,2-odd                      & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,Z[-1]                      & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,Z[0]                       & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,Z[1-2]                     & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,2-Z[-1]                    & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,Z[-1]-3                    & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,Missing[-1]-Z[3-1]         & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+  Z,Z[1                        & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\end{tblr}
+\ENDTEST
+
+\bigskip\hrule\bigskip
+
+\BEGINTEST{child names with digits and underscores} % issue #694
+\begin{tblr}{
+  hline{1,Z},
+  cell{Foo} = {bg=red},
+  cell{Foo1,Foo_a} = {bg=cyan},
+  cell{foo1,foo_a} = {bg=yellow},
+  cell{Foo2,foo2,Foo_b,foo_b} = {bg=black}
+}
+  \SetChild{id=Foo} Foo & \SetChild{id=Foo1} Foo1 & \SetChild{id=Foo_a} Foo\_a \\
+  \SetChild{class=foo} foo & \SetChild{class=foo1} foo1 & \SetChild{class=foo_a} foo\_a \\
+\end{tblr}
+\ENDTEST
+
+\bigskip\hrule\bigskip
+
+\BEGINTEST{child tuples: arguments and unknown names} % issue #694
+\begin{tblr}{
+  hline{1,Z},
+  cell{Diag[3-1]-Diag[5-1]} = {bg=cyan},
+  cell{Diag,Missing,Missing-{3}{3},{1}{1}-Missing[2]} = {bg=red},
+  cell{Diag[5]-{4}{6}} = {bg=yellow}
+}
+  1 & 2 & 3 & 4 & 5 & 6 \\
+  2 & 2 & 3 & 4 & 5 & 6 \\
+  3 & 2 & 3 & 4 & 5 & 6 \\
+  4 & 2 & 3 & 4 & 5 & 6 \\
+  5 & 2 & 3 & 4 & 5 & 6 \\
 \end{tblr}
 \ENDTEST
 
