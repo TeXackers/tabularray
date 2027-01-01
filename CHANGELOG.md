@@ -1,3 +1,11 @@
+# [v2027A] - Unreleased
+
+A major overhaul of the codebase.
+
+## Changed
+
+- Table data are stored in one control sequence per entry
+
 # [v2026A] - 2026-12-26
 
 Change of ownership to TeXackers team.

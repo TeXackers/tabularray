@@ -468,8 +468,16 @@
   }
 
 %%% --------------------------------------------------------
-%%> \section{Data structures based on property lists}
+%%> \section{The data store}
 %%% --------------------------------------------------------
+
+%% All table data live in global linked property lists, one per data name
+%% and table nesting level.
+
+\cs_new_eq:NN \__tblr_prop_new:N \prop_new_linked:N
+\cs_new_protected:Npn \__tblr_prop_gclear_new:N #1
+  { \prop_gclear_new_linked:N #1 }
+\cs_generate_variant:Nn \__tblr_prop_gclear_new:N { c }
 
 \int_new:N \gTblrLevelInt % store table nesting level
 
@@ -546,14 +554,14 @@
     \__tblr_gput_if_larger:cnn
       { g__tblr_#1_ \int_use:N \gTblrLevelInt _prop } { #2 } { #3 }
   }
-\cs_generate_variant:Nn \__tblr_prop_gput_if_larger:nnn { nnx, nnV, nxn, nxx, nxV }
+\cs_generate_variant:Nn \__tblr_prop_gput_if_larger:nnn { nne, nnV, nen, nee, neV }
 
 \cs_new_protected:Npn \__tblr_prop_gadd_dimen_value:nnn #1 #2 #3
   {
     \__tblr_gadd_dimen_value:cnn
       { g__tblr_#1_ \int_use:N \gTblrLevelInt _prop } { #2 } { #3 }
   }
-\cs_generate_variant:Nn \__tblr_prop_gadd_dimen_value:nnn { nnx, nnV, nxn, nxx }
+\cs_generate_variant:Nn \__tblr_prop_gadd_dimen_value:nnn { nne, nnV, nen, nee }
 
 %% Put the dimension to the prop list only if it's larger than the old one
 
@@ -594,632 +602,42 @@
   }
 \cs_generate_variant:Nn \__tblr_gadd_dimen_value:Nnn { cnn }
 
-%%% --------------------------------------------------------
-%%> \section{Data structures based on token lists}
-%%% --------------------------------------------------------
+%% Structured access: #1 is the data name, then row and/or column index,
+%% then the key name. These are the functions the rest of the package uses.
 
-\cs_new_protected:Npn \__tblr_clear_spec_lists:
-  {
-    %\__tblr_clear_one_spec_lists:n { row }
-    %\__tblr_clear_one_spec_lists:n { column }
-    %\__tblr_clear_one_spec_lists:n { cell }
-    \__tblr_clear_one_spec_lists:n { text }
-    \__tblr_clear_one_spec_lists:n { hline }
-    \__tblr_clear_one_spec_lists:n { vline }
-    \__tblr_clear_one_spec_lists:n { outer }
-  }
-
-\cs_new_protected:Npn \__tblr_clear_one_spec_lists:n #1
-  {
-    \clist_if_exist:cTF { g__tblr_#1_ \int_use:N \gTblrLevelInt _clist }
-      {
-        \clist_map_inline:cn { g__tblr_#1_ \int_use:N \gTblrLevelInt _clist }
-          {
-            \tl_gclear_new:c { g__tblr_spec_ \int_use:N \gTblrLevelInt _#1_##1_tl }
-          }
-      }
-      { \clist_new:c { g__tblr_#1_ \int_use:N \gTblrLevelInt _clist } }
-  }
-
-\cs_new_protected:Npn \__tblr_spec_gput:nnn #1 #2 #3
-  {
-    \tl_if_exist:cF { g__tblr_spec_ \int_use:N \gTblrLevelInt _#1_#2_tl }
-      { \tl_new:c { g__tblr_spec_ \int_use:N \gTblrLevelInt _#1_#2_tl } }
-    \tl_gset:cn
-      { g__tblr_spec_ \int_use:N \gTblrLevelInt _#1_#2_tl } {#3}
-    \clist_gput_right:ce { g__tblr_#1_ \int_use:N \gTblrLevelInt _clist } {#2}
-  }
-\cs_generate_variant:Nn \__tblr_spec_gput:nnn { nne, nnV, nen, nee, neV }
-
-\cs_new:Npn \__tblr_spec_item:nn #1 #2
-  {
-    \tl_if_exist:cT { g__tblr_spec_ \int_use:N \gTblrLevelInt _#1_#2_tl }
-      {
-        \exp_args:Nv \exp_not:n
-          { g__tblr_spec_ \int_use:N \gTblrLevelInt _#1_#2_tl }
-      }
-  }
-\cs_generate_variant:Nn \__tblr_spec_item:nn { ne }
-
-\cs_new_protected:Npn \__tblr_spec_gput_if_larger:nnn #1 #2 #3
-  {
-    \tl_set:Ne \l__tblr_put_if_larger_tl { \__tblr_spec_item:nn {#1} {#2} }
-    \bool_lazy_or:nnT
-      { \tl_if_empty_p:N \l__tblr_put_if_larger_tl }
-      { \dim_compare_p:nNn {#3} > { \l__tblr_put_if_larger_tl } }
-      { \__tblr_spec_gput:nnn {#1} {#2} {#3} }
-  }
-\cs_generate_variant:Nn \__tblr_spec_gput_if_larger:nnn { nne, nnV, nen, nee, neV }
-
-\cs_new_protected:Npn \__tblr_spec_gadd_dimen_value:nnn #1 #2 #3
-  {
-    \__tblr_spec_gput:nne {#1} {#2}
-      { \dim_eval:n { \__tblr_spec_item:ne {#1} {#2} + #3 } }
-  }
-\cs_generate_variant:Nn \__tblr_spec_gadd_dimen_value:nnn { nne, nnV, nen, nee }
-
-\cs_new_protected:Npn \__tblr_spec_log:n #1
-  {
-    \clist_gremove_duplicates:c
-      { g__tblr_#1_ \int_use:N \gTblrLevelInt _clist }
-    \tl_log:e
-      {
-        The ~ spec ~ list ~ #1 _ \int_use:N \gTblrLevelInt
-              \space contains ~ the ~ pairs:
-      }
-    \clist_map_inline:cn { g__tblr_#1_ \int_use:N \gTblrLevelInt _clist }
-      {
-        \tl_log:e
-          {
-            \space { ##1 } ~\space=>~\space { \__tblr_spec_item:nn {#1} {##1} }
-          }
-      }
-  }
-
-%%% --------------------------------------------------------
-%%> \section{Data structures based on integer arrays}
-%%% --------------------------------------------------------
-
-\msg_new:nnn { tabularray } { intarray-beyond-bound }
-  { Position ~ #2 ~ is ~ beyond ~ the ~ bound ~ of ~ intarray ~ #1.}
-
-\cs_new_protected:Npn \__tblr_intarray_gset:Nnn #1 #2 #3
-  {
-    \bool_lazy_or:nnTF
-      { \int_compare_p:nNn {#2} < {0} }
-      { \int_compare_p:nNn {#2} > {\intarray_count:N #1} }
-      {
-        \bool_if:NT \g__tblr_tracing_intarray_bool
-          { \msg_warning:nnnn { tabularray } { intarray-beyond-bound } {#1} {#2} }
-      }
-      { \intarray_gset:Nnn #1 {#2} {#3} }
-  }
-\cs_generate_variant:Nn \__tblr_intarray_gset:Nnn { cnn }
-
-%% #1: data name; #2: key name; #3: value type
-\cs_new_protected:Npn \__tblr_data_new_key:nnn #1 #2 #3
-  {
-    \int_gincr:c { g__tblr_data_#1_key_count_int }
-    \tl_const:ce
-      {
-        c__tblr_data_#1_key_name_
-          \int_use:c { g__tblr_data_#1_key_count_int } _tl
-      }
-      { #2 }
-    \tl_const:ce { c__tblr_data_#1_key_number_#2_tl }
-      { \int_use:c { g__tblr_data_#1_key_count_int } }
-    \tl_const:cn { c__tblr_data_#1_key_type_#2_tl } {#3}
-  }
-
-\int_new:N \g__tblr_data_row_key_count_int
-\__tblr_data_new_key:nnn { row } { height }      { dim }
-\__tblr_data_new_key:nnn { row } { coefficient } { dec }
-\__tblr_data_new_key:nnn { row } { abovesep }    { dim }
-\__tblr_data_new_key:nnn { row } { belowsep }    { dim }
-\__tblr_data_new_key:nnn { row } { @row-height } { dim }
-\__tblr_data_new_key:nnn { row } { @row-head }   { dim }
-\__tblr_data_new_key:nnn { row } { @row-foot }   { dim }
-\__tblr_data_new_key:nnn { row } { @row-upper }  { dim }
-\__tblr_data_new_key:nnn { row } { @row-lower }  { dim }
-
-\int_new:N \g__tblr_data_column_key_count_int
-\__tblr_data_new_key:nnn { column } { width }       { dim }
-\__tblr_data_new_key:nnn { column } { coefficient } { dec }
-\__tblr_data_new_key:nnn { column } { leftsep }     { dim }
-\__tblr_data_new_key:nnn { column } { rightsep }    { dim }
-\__tblr_data_new_key:nnn { column } { @col-width }  { dim }
-
-\int_new:N \g__tblr_data_cell_key_count_int
-\__tblr_data_new_key:nnn { cell } { width }        { dim }
-\__tblr_data_new_key:nnn { cell } { rowspan }      { int }
-\__tblr_data_new_key:nnn { cell } { colspan }      { int }
-\__tblr_data_new_key:nnn { cell } { halign }       { str }
-\__tblr_data_new_key:nnn { cell } { valign }       { str }
-\__tblr_data_new_key:nnn { cell } { background }   { str }
-\__tblr_data_new_key:nnn { cell } { foreground }   { str }
-\__tblr_data_new_key:nnn { cell } { font }         { str }
-\__tblr_data_new_key:nnn { cell } { mode }         { str }
-\__tblr_data_new_key:nnn { cell } { cmd }          { str }
-\__tblr_data_new_key:nnn { cell } { omit }         { int }
-\__tblr_data_new_key:nnn { cell } { @cell-width }  { dim }
-\__tblr_data_new_key:nnn { cell } { @cell-height } { dim }
-\__tblr_data_new_key:nnn { cell } { @cell-depth }  { dim }
-
-\clist_const:Nn \c__tblr_data_clist { row, column, cell }
-\tl_const:Nn \c__tblr_data_row_count_tl { \c@rowcount }
-\tl_const:Nn \c__tblr_data_column_count_tl { \c@colcount }
-\tl_const:Nn \c__tblr_data_cell_count_tl { \c@rowcount * \c@colcount }
-\tl_const:Nn \c__tblr_data_row_index_number_tl {1}
-\tl_const:Nn \c__tblr_data_column_index_number_tl {1}
-\tl_const:Nn \c__tblr_data_cell_index_number_tl {2}
-\int_new:N \g__tblr_array_int
-
-\cs_new_protected:Npn \__tblr_init_table_data:
-  {
-    \clist_map_function:NN \c__tblr_data_clist \__tblr_init_one_data:n
-  }
-
-\cs_new_protected:Npn \__tblr_init_one_data:n #1
-  {
-    \int_gincr:N \g__tblr_array_int
-    \intarray_new:cn { g__tblr_#1_ \int_use:N \g__tblr_array_int _intarray }
-      {
-        \int_use:c { g__tblr_data_#1_key_count_int }
-          * \tl_use:c { c__tblr_data_#1_count_tl }
-      }
-    \cs_set_eq:cc { g__tblr_#1_ \int_use:N \gTblrLevelInt _intarray }
-      { g__tblr_#1_ \int_use:N \g__tblr_array_int _intarray }
-    %\intarray_log:c { g__tblr_#1_ \int_use:N \gTblrLevelInt _intarray }
-  }
-
-%% #1: data name; #2: data index; #3: key name
-\cs_new:Npn \__tblr_data_key_to_int:nnn #1 #2 #3
-  {
-    ( #2 - 1 ) * \int_use:c { g__tblr_data_#1_key_count_int }
-      + \tl_use:c { c__tblr_data_#1_key_number_#3_tl }
-  }
-
-%% #1: data name; #2: data index 1; #3: data index 2; #4: key name
-\cs_new:Npn \__tblr_data_key_to_int:nnnn #1 #2 #3 #4
-  {
-    ( #2 - 1 ) * \c@colcount * \int_use:c { g__tblr_data_#1_key_count_int }
-      + ( #3 - 1 ) * \int_use:c { g__tblr_data_#1_key_count_int }
-      + \tl_use:c { c__tblr_data_#1_key_number_#4_tl }
-  }
-
-\int_new:N \l__tblr_key_count_int
-\int_new:N \l__tblr_key_quotient_int
-\int_new:N \l__tblr_key_quotient_two_int
-\int_new:N \l__tblr_key_remainder_int
-
-%% #1: data name; #2: array position;
-%% #3: returning tl with index; #4: returning tl with key name
-\cs_new:Npn \__tblr_data_int_to_key:nnNN #1 #2 #3 #4
-  {
-    \int_set_eq:Nc \l__tblr_key_count_int { g__tblr_data_#1_key_count_int }
-    \int_set:Nn \l__tblr_key_quotient_int
-      {
-        \int_div_truncate:nn
-          { #2 + \l__tblr_key_count_int - 1 } { \l__tblr_key_count_int }
-      }
-    \int_set:Nn \l__tblr_key_remainder_int
-      {
-        #2 + \l__tblr_key_count_int
-          - \l__tblr_key_quotient_int * \l__tblr_key_count_int
-      }
-    \int_compare:nNnT { \l__tblr_key_remainder_int } = { 0 }
-      { \int_set_eq:NN \l__tblr_key_remainder_int \l__tblr_key_count_int }
-    \tl_set:Ne #3 { \int_use:N \l__tblr_key_quotient_int }
-    \tl_set_eq:Nc #4
-      { c__tblr_data_#1_key_name_ \int_use:N \l__tblr_key_remainder_int _tl }
-  }
-
-%% #1: data name; #2: array position;
-%% #3: returning tl with index 1; #4: returning tl with index 2;
-%% #5: returning tl with key name
-\cs_new:Npn \__tblr_data_int_to_key:nnNNN #1 #2 #3 #4 #5
-  {
-    \int_set_eq:Nc \l__tblr_key_count_int { g__tblr_data_#1_key_count_int }
-    \int_set:Nn \l__tblr_key_quotient_int
-      {
-        \int_div_truncate:nn
-          { #2 + \l__tblr_key_count_int - 1 } { \l__tblr_key_count_int }
-      }
-    \int_set:Nn \l__tblr_key_remainder_int
-      {
-        #2 + \l__tblr_key_count_int
-          - \l__tblr_key_quotient_int * \l__tblr_key_count_int
-      }
-    \int_compare:nNnT { \l__tblr_key_remainder_int } = { 0 }
-      { \int_set_eq:NN \l__tblr_key_remainder_int \l__tblr_key_count_int }
-    \tl_set_eq:Nc #5
-      { c__tblr_data_#1_key_name_ \int_use:N \l__tblr_key_remainder_int _tl }
-    \int_set:Nn \l__tblr_key_quotient_two_int
-      {
-        \int_div_truncate:nn
-          { \l__tblr_key_quotient_int + \c@colcount - 1 } { \c@colcount }
-      }
-    \int_set:Nn \l__tblr_key_remainder_int
-      {
-        \l__tblr_key_quotient_int + \c@colcount
-          - \l__tblr_key_quotient_two_int * \c@colcount
-      }
-    \int_compare:nNnT { \l__tblr_key_remainder_int } = { 0 }
-      { \int_set_eq:NN \l__tblr_key_remainder_int \c@colcount }
-    \tl_set:Ne #4 { \int_use:N \l__tblr_key_remainder_int }
-    \tl_set:Ne #3 { \int_use:N \l__tblr_key_quotient_two_int }
-  }
-
-\tl_new:N \g__tblr_data_int_from_value_tl
-
-%% #1: data name; #2: key name; #3: value
-%% The result will be stored in \g__tblr_data_int_from_value_tl
-\cs_new_protected:Npn \__tblr_data_int_from_value:nnn #1 #2 #3
-  {
-    \cs:w
-      __tblr_data_int_from_ \tl_use:c { c__tblr_data_#1_key_type_#2_tl } :n
-    \cs_end:
-    {#3}
-  }
-
-%% #1: data name; #2: key name; #3: int
-\cs_new:Npn \__tblr_data_int_to_value:nnn #1 #2 #3
-  {
-    \cs:w
-      __tblr_data_int_to_ \tl_use:c { c__tblr_data_#1_key_type_#2_tl } :n
-    \cs_end:
-    {#3}
-  }
-\cs_generate_variant:Nn \__tblr_data_int_to_value:nnn { nne, nVe }
-
-\cs_new_protected:Npn \__tblr_data_int_from_int:n #1
-  {
-    \tl_gset:Nn \g__tblr_data_int_from_value_tl {#1}
-  }
-
-\cs_new:Npn \__tblr_data_int_to_int:n #1
-  {
-    #1
-  }
-
-\cs_new_protected:Npn \__tblr_data_int_from_dim:n #1
-  {
-    \tl_gset:Ne \g__tblr_data_int_from_value_tl { \dim_to_decimal_in_sp:n {#1} }
-  }
-
-%% Return a dimension in pt so that it's easier to understand in tracing messages
-\cs_new:Npn \__tblr_data_int_to_dim:n #1
-  {
-    %#1 sp
-    %\dim_eval:n { #1 sp }
-    \dim_to_decimal:n { #1 sp } pt
-  }
-
-\cs_new_protected:Npn \__tblr_data_int_from_dec:n #1
-  {
-    \tl_gset:Ne \g__tblr_data_int_from_value_tl
-      { \dim_to_decimal_in_sp:n {#1 pt} }
-  }
-
-\cs_new:Npn \__tblr_data_int_to_dec:n #1
-  {
-    \dim_to_decimal:n {#1 sp}
-  }
-
-\int_new:N \g__tblr_data_str_value_count_int
-\tl_gclear_new:c { g__tblr_data_0_to_str_tl }
-
-\cs_new_protected:Npn \__tblr_data_int_from_str:n #1
-  {
-    \tl_if_exist:cTF { g__tblr_data_ \tl_to_str:n {#1} _to_int_tl }
-      {
-        \tl_gset_eq:Nc \g__tblr_data_int_from_value_tl
-          { g__tblr_data_ \tl_to_str:n {#1} _to_int_tl }
-      }
-      {
-        \int_gincr:N \g__tblr_data_str_value_count_int
-        \tl_new:c { g__tblr_data_ \tl_to_str:n {#1} _to_int_tl }
-        \tl_gset:ce { g__tblr_data_ \tl_to_str:n {#1} _to_int_tl }
-          { \int_use:N \g__tblr_data_str_value_count_int }
-        \tl_new:c
-          { g__tblr_data_ \int_use:N \g__tblr_data_str_value_count_int _to_str_tl }
-        \tl_gset:cn
-          { g__tblr_data_ \int_use:N \g__tblr_data_str_value_count_int _to_str_tl }
-          { \exp_not:n {#1} }
-        \tl_gset:Ne \g__tblr_data_int_from_value_tl
-          { \int_use:N \g__tblr_data_str_value_count_int }
-      }
-  }
-
-\cs_new:Npn \__tblr_data_int_to_str:n #1
-  {
-    \tl_use:c { g__tblr_data_#1_to_str_tl }
-  }
-
-%% #1: data name; #2: data index; #3: key; #4: value
 \cs_new_protected:Npn \__tblr_data_gput:nnnn #1 #2 #3 #4
-  {
-    \__tblr_data_int_from_value:nnn {#1} {#3} {#4}
-    \__tblr_intarray_gset:cnn
-      { g__tblr_#1_ \int_use:N \gTblrLevelInt _intarray }
-      { \__tblr_data_key_to_int:nnn {#1} {#2} {#3} }
-      { \g__tblr_data_int_from_value_tl }
-  }
-\cs_generate_variant:Nn \__tblr_data_gput:nnnn
-  { nnne, nnnV, nenn, nene, nenV, nVnn }
+  { \__tblr_prop_gput:nnn {#1} { [#2] / #3 } {#4} }
 
-%% #1: data name; #2: data index 1; #3: data index 2; #4: key; #5: value
 \cs_new_protected:Npn \__tblr_data_gput:nnnnn #1 #2 #3 #4 #5
-  {
-    \__tblr_data_int_from_value:nnn {#1} {#4} {#5}
-    \__tblr_intarray_gset:cnn
-      { g__tblr_#1_ \int_use:N \gTblrLevelInt _intarray }
-      { \__tblr_data_key_to_int:nnnn {#1} {#2} {#3} {#4} }
-      { \g__tblr_data_int_from_value_tl }
-  }
-\cs_generate_variant:Nn \__tblr_data_gput:nnnnn
-  { nnnne, nnnnV, neenn, neene, neenV, neeen, nVVnn }
+  { \__tblr_prop_gput:nnn {#1} { [#2][#3] / #4 } {#5} }
 
-%% #1: data name; #2: data index; #3: key
 \cs_new:Npn \__tblr_data_item:nnn #1 #2 #3
-  {
-    \__tblr_data_int_to_value:nne {#1} {#3}
-      {
-        \intarray_item:cn { g__tblr_#1_ \int_use:N \gTblrLevelInt _intarray }
-          { \__tblr_data_key_to_int:nnn {#1} {#2} {#3} }
-      }
-  }
-\cs_generate_variant:Nn \__tblr_data_item:nnn { nen }
+  { \__tblr_prop_item:nn {#1} { [#2] / #3 } }
 
-%% #1: data name; #2: data index 1; #3: data index 2; #4: key
 \cs_new:Npn \__tblr_data_item:nnnn #1 #2 #3 #4
-  {
-    \__tblr_data_int_to_value:nne {#1} {#4}
-      {
-        \intarray_item:cn { g__tblr_#1_ \int_use:N \gTblrLevelInt _intarray }
-          { \__tblr_data_key_to_int:nnnn {#1} {#2} {#3} {#4} }
-      }
-  }
-\cs_generate_variant:Nn \__tblr_data_item:nnnn { neen }
-
-\tl_new:N \l__tblr_data_key_tl
-\tl_new:N \l__tblr_data_index_tl
-\tl_new:N \l__tblr_data_index_two_tl
+  { \__tblr_prop_item:nn {#1} { [#2][#3] / #4 } }
 
 \cs_new_protected:Npn \__tblr_data_log:n #1
-  {
-    \use:c { __tblr_data_log_ \use:c { c__tblr_data_#1_index_number_tl } :n } {#1}
-    \__tblr_prop_log:n {#1}
-  }
+  { \__tblr_prop_log:n {#1} }
 
-\cs_new_protected:cpn { __tblr_data_log_1:n } #1
-  {
-    %\intarray_log:c { g__tblr_#1_ \int_use:N \gTblrLevelInt _intarray }
-    \tl_set:Ne \l_tmpa_tl { g__tblr_#1_ \int_use:N \gTblrLevelInt _intarray }
-    \tl_log:n { ----------~----------~----------~----------~---------- }
-    \int_step_inline:nn
-      { \intarray_count:c { \l_tmpa_tl } }
-      {
-        \__tblr_data_int_to_key:nnNN {#1} {##1}
-          \l__tblr_data_index_tl \l__tblr_data_key_tl
-        \tl_log:e
-          {
-            \space
-            { #1 [\l__tblr_data_index_tl] / \l__tblr_data_key_tl }
-            ~\space => ~\space
-            {
-              \__tblr_data_int_to_value:nVe {#1} \l__tblr_data_key_tl
-                { \intarray_item:cn { \l_tmpa_tl } {##1} }
-            }
-          }
-      }
-  }
-
-\cs_new_protected:cpn { __tblr_data_log_2:n } #1
-  {
-    %\intarray_log:c { g__tblr_#1_ \int_use:N \gTblrLevelInt _intarray }
-    \tl_set:Ne \l_tmpa_tl { g__tblr_#1_ \int_use:N \gTblrLevelInt _intarray }
-    \tl_log:n { ----------~----------~----------~----------~---------- }
-    \int_step_inline:nn
-      { \intarray_count:c { \l_tmpa_tl } }
-      {
-        \__tblr_data_int_to_key:nnNNN {#1} {##1}
-          \l__tblr_data_index_tl \l__tblr_data_index_two_tl \l__tblr_data_key_tl
-        \tl_log:e
-          {
-            \space
-            {
-              #1 [\l__tblr_data_index_tl][\l__tblr_data_index_two_tl]
-                 / \l__tblr_data_key_tl
-            }
-            ~\space => ~\space
-            {
-              \__tblr_data_int_to_value:nVe {#1} \l__tblr_data_key_tl
-                { \intarray_item:cn { \l_tmpa_tl } {##1} }
-            }
-          }
-      }
-  }
-
-%% #1: data name; #2: row index; #3: key; #4: value
 \cs_new_protected:Npn \__tblr_data_gput_if_larger:nnnn #1 #2 #3 #4
-  {
-    \__tblr_data_int_from_value:nnn {#1} {#3} {#4}
-    \__tblr_array_gput_if_larger:cnn
-      { g__tblr_#1_ \int_use:N \gTblrLevelInt _intarray }
-      { \__tblr_data_key_to_int:nnn {#1} {#2} {#3} }
-      { \g__tblr_data_int_from_value_tl }
-  }
-\cs_generate_variant:Nn \__tblr_data_gput_if_larger:nnnn { nnne, nnnV, nene, nenV }
+  { \__tblr_prop_gput_if_larger:nnn {#1} { [#2] / #3 } {#4} }
 
-\cs_new_protected:Npn \__tblr_array_gput_if_larger:Nnn #1 #2 #3
-  {
-    \int_compare:nNnT {#3} > { \intarray_item:Nn #1 {#2} }
-      { \__tblr_intarray_gset:Nnn #1 {#2} {#3} }
-  }
-\cs_generate_variant:Nn \__tblr_array_gput_if_larger:Nnn { cnn }
+\cs_new_protected:Npn \__tblr_data_gput_if_larger:nnnnn #1 #2 #3 #4 #5
+  { \__tblr_prop_gput_if_larger:nnn {#1} { [#2][#3] / #4 } {#5} }
 
-%% #1: data name; #2: data index; #3: key; #4: value
 \cs_new_protected:Npn \__tblr_data_gadd_dimen_value:nnnn #1 #2 #3 #4
-  {
-    \__tblr_data_int_from_value:nnn {#1} {#3} {#4}
-    \__tblr_array_gadd_value:cnn
-      { g__tblr_#1_ \int_use:N \gTblrLevelInt _intarray }
-      { \__tblr_data_key_to_int:nnn {#1} {#2} {#3} }
-      { \g__tblr_data_int_from_value_tl }
-  }
-\cs_generate_variant:Nn \__tblr_data_gadd_dimen_value:nnnn
-  { nnne, nnnV, nenn, nene }
+  { \__tblr_prop_gadd_dimen_value:nnn {#1} { [#2] / #3 } {#4} }
 
-\cs_new_protected:Npn \__tblr_array_gadd_value:Nnn #1 #2 #3
-  {
-    \__tblr_intarray_gset:Nnn #1 {#2} { \intarray_item:Nn #1 {#2} + #3 }
-  }
-\cs_generate_variant:Nn \__tblr_array_gadd_value:Nnn { cnn }
+\cs_new_protected:Npn \__tblr_data_gadd_dimen_value:nnnnn #1 #2 #3 #4 #5
+  { \__tblr_prop_gadd_dimen_value:nnn {#1} { [#2][#3] / #4 } {#5} }
 
-%%% --------------------------------------------------------
-%%> \section{Switch between different data structures}
-%%% --------------------------------------------------------
-
-\cs_set_eq:NN \__tblr_prop_new:N \prop_new:N
-\cs_set_eq:NN \__tblr_prop_gclear_new:N \prop_gclear_new:N
-\cs_generate_variant:Nn \__tblr_prop_gclear_new:N { c }
-
-\bool_new:N \g__tblr_use_intarray_bool
-\bool_gset_true:N \g__tblr_use_intarray_bool
-
-\cs_new_protected:Npn \__tblr_map_data_to_spec:
-  {
-    \cs_set_protected:Npn \__tblr_data_gput:nnnn ##1 ##2 ##3 ##4
-      {
-        \__tblr_spec_gput:nnn {##1} { [##2] / ##3 } {##4}
-      }
-    \cs_set_protected:Npn \__tblr_data_gput:nnnnn ##1 ##2 ##3 ##4 ##5
-      {
-        \__tblr_spec_gput:nnn {##1} { [##2][##3] / ##4 } {##5}
-      }
-    \cs_set:Npn \__tblr_data_item:nnn ##1 ##2 ##3
-      {
-        \__tblr_spec_item:nn {##1} { [##2] / ##3 }
-      }
-    \cs_set:Npn \__tblr_data_item:nnnn ##1 ##2 ##3 ##4
-      {
-        \__tblr_spec_item:nn {##1} { [##2][##3] / ##4 }
-      }
-    \cs_set_protected:Npn \__tblr_data_log:n ##1
-      {
-        \__tblr_spec_log:n {##1}
-      }
-    \cs_set_protected:Npn \__tblr_data_gput_if_larger:nnnn ##1 ##2 ##3 ##4
-      {
-        \__tblr_spec_gput_if_larger:nnn {##1} { [##2] / ##3 } {##4}
-      }
-    \cs_set_protected:Npn \__tblr_data_gput_if_larger:nnnnn ##1 ##2 ##3 ##4 ##5
-      {
-        \__tblr_spec_gput_if_larger:nnn {##1} { [##2][##3] / ##4 } {##5}
-      }
-    \cs_set_protected:Npn \__tblr_data_gadd_dimen_value:nnnn ##1 ##2 ##3 ##4
-      {
-        \__tblr_spec_gadd_dimen_value:nnn {##1} { [##2] / ##3 } {##4}
-      }
-    \cs_set_protected:Npn \__tblr_data_gadd_dimen_value:nnnnn ##1 ##2 ##3 ##4 ##5
-      {
-        \__tblr_spec_gadd_dimen_value:nnn {##1} { [##2][##3] / ##4 } {##5}
-      }
-  }
-
-\bool_new:N \g__tblr_use_linked_prop_bool
-
-\cs_new_protected:Npn \__tblr_map_data_to_prop:
-  {
-    \cs_set_protected:Npn \__tblr_data_gput:nnnn ##1 ##2 ##3 ##4
-      {
-        \__tblr_prop_gput:nnn {##1} { [##2] / ##3 } {##4}
-      }
-    \cs_set_protected:Npn \__tblr_data_gput:nnnnn ##1 ##2 ##3 ##4 ##5
-      {
-        \__tblr_prop_gput:nnn {##1} { [##2][##3] / ##4 } {##5}
-      }
-    \cs_set:Npn \__tblr_data_item:nnn ##1 ##2 ##3
-      {
-        % Be careful not to add \tl_log in an expandable function
-        \__tblr_prop_item:nn {##1} { [##2] / ##3 }
-      }
-    \cs_set:Npn \__tblr_data_item:nnnn ##1 ##2 ##3 ##4
-      {
-        % Be careful not to add \tl_log in an expandable function
-        \__tblr_prop_item:nn {##1} { [##2][##3] / ##4 }
-      }
-    \cs_set_protected:Npn \__tblr_data_log:n ##1
-      {
-        \__tblr_prop_log:n {##1}
-      }
-    \cs_set_protected:Npn \__tblr_data_gput_if_larger:nnnn ##1 ##2 ##3 ##4
-      {
-        \__tblr_prop_gput_if_larger:nnn {##1} { [##2] / ##3 } {##4}
-      }
-    \cs_set_protected:Npn \__tblr_data_gput_if_larger:nnnnn ##1 ##2 ##3 ##4 ##5
-      {
-        \__tblr_prop_gput_if_larger:nnn {##1} { [##2][##3] / ##4 } {##5}
-      }
-    \cs_set_protected:Npn \__tblr_data_gadd_dimen_value:nnnn ##1 ##2 ##3 ##4
-      {
-        \__tblr_prop_gadd_dimen_value:nnn {##1} { [##2] / ##3 } {##4}
-      }
-    \cs_set_protected:Npn \__tblr_data_gadd_dimen_value:nnnnn ##1 ##2 ##3 ##4 ##5
-      {
-        \__tblr_prop_gadd_dimen_value:nnn {##1} { [##2][##3] / ##4 } {##5}
-      }
-  }
-
-\cs_new_protected:Npn \__tblr_map_spec_to_prop:
-  {
-    \cs_set_eq:NN \__tblr_spec_gput:nnn \__tblr_prop_gput:nnn
-    \cs_set_eq:NN \__tblr_spec_item:nn \__tblr_prop_item:nn
-    \cs_set_eq:NN \__tblr_spec_log:n \__tblr_prop_log:n
-    \cs_set_eq:NN
-      \__tblr_spec_gput_if_larger:nnn
-      \__tblr_prop_gput_if_larger:nnn
-    \cs_set_eq:NN
-      \__tblr_spec_gadd_dimen_value:nnn
-      \__tblr_prop_gadd_dimen_value:nnn
-  }
-
-%% Backport fix for https://github.com/latex3/latex3/issues/1630
-\cs_new_protected:Npn \__tblr_backport_prop_item_fix:
-  {
-    \cs_set:Npn \prop_item:Nn ##1 ##2
-      {
-        \__prop_if_flat:NTF ##1
-          {
-            \exp_args:NNo \prop_map_tokens:Nn ##1
-              {
-                \exp_after:wN \__prop_item:nnn
-                \exp_after:wN { \tl_to_str:n {##2} }
-              }
-          }
-          { \exp_after:wN \__prop_get_linked:w ##1 {##2} \exp_not:n { } { } }
-      }
-  }
-
-%% We can't use \IfExplAtLeastTF since it was added in LaTeX release 2023-11-01.
-\@ifl@t@r \ExplLoaderFileDate { 2024-02-18 }
-  { \bool_gset_true:N \g__tblr_use_linked_prop_bool } { }
-
-\AtBeginDocument
-  {
-    \bool_if:NTF \g__tblr_use_linked_prop_bool
-      {
-        \__tblr_map_spec_to_prop:
-        \__tblr_map_data_to_prop:
-        \cs_set_eq:NN \__tblr_prop_new:N \prop_new_linked:N
-        \cs_set_eq:NN \__tblr_prop_gclear_new:N \prop_gclear_new_linked:N
-        \@ifl@t@r \ExplLoaderFileDate { 2024-12-09 }
-          { } { \__tblr_backport_prop_item_fix: }
-        \bool_gset_false:N \g__tblr_use_intarray_bool
-      }
-      { \bool_if:NF \g__tblr_use_intarray_bool { \__tblr_map_data_to_spec: } }
-  }
+\cs_generate_variant:Nn \__tblr_data_gput:nnnn { nnne, nnnV, nenn, nene, nenV, nVnn }
+\cs_generate_variant:Nn \__tblr_data_gput:nnnnn { nnnne, nnnnV, neenn, neene, neenV, neeen, nVVnn }
+\cs_generate_variant:Nn \__tblr_data_item:nnn { nen }
+\cs_generate_variant:Nn \__tblr_data_item:nnnn { neen }
+\cs_generate_variant:Nn \__tblr_data_gput_if_larger:nnnn { nnne, nnnV, nene, nenV }
+\cs_generate_variant:Nn \__tblr_data_gadd_dimen_value:nnnn { nnne, nnnV, nenn, nene }
 
 %%% --------------------------------------------------------
 %%> \section{Child indexers and child selectors}
@@ -2145,12 +1563,12 @@
   {
     \tl_clear:N \l__tblr_hline_num_tl
     \tl_set:Ne \l__tblr_hline_count_tl
-      { \__tblr_spec_item:ne { hline } { [\int_use:N \c@rownum] / @hline-count } }
+      { \__tblr_prop_item:ne { hline } { [\int_use:N \c@rownum] / @hline-count } }
     %% \l__tblr_hline_count_tl may be empty when rowspec has extra |'s
     \int_compare:nNnTF { \l__tblr_hline_count_tl + 0 } = {0}
       {
         \tl_set:Ne \l__tblr_hline_num_tl { 1 }
-        \__tblr_spec_gput:nen { hline }
+        \__tblr_prop_gput:nen { hline }
           { [\int_use:N \c@rownum] / @hline-count } { 1 }
       }
       {
@@ -2172,7 +1590,7 @@
   {
     \tl_set:Ne \l__tblr_hline_count_tl
       { \int_eval:n { \l__tblr_hline_count_tl + 1 } }
-    \__tblr_spec_gput:nee { hline }
+    \__tblr_prop_gput:nee { hline }
       { [\int_use:N \c@rownum] / @hline-count } { \l__tblr_hline_count_tl }
     \tl_set_eq:NN \l__tblr_hline_num_tl \l__tblr_hline_count_tl
   }
@@ -2275,7 +1693,7 @@
 %% #1: column; #2: key; #3: value
 \cs_new_protected_nopar:Npn \__tblr_set_hline_option:nnn #1 #2 #3
   {
-    \__tblr_spec_gput:nee { hline }
+    \__tblr_prop_gput:nee { hline }
       { [\int_use:N \c@rownum][#1](\l__tblr_hline_num_tl) / #2 } { #3 }
   }
 
@@ -2399,12 +1817,12 @@
   {
     \tl_clear:N \l__tblr_vline_num_tl
     \tl_set:Ne \l__tblr_vline_count_tl
-      { \__tblr_spec_item:ne { vline } { [\int_use:N \c@colnum] / @vline-count } }
+      { \__tblr_prop_item:ne { vline } { [\int_use:N \c@colnum] / @vline-count } }
     %% \l__tblr_vline_count_tl may be empty when colspec has extra |'s
     \int_compare:nNnTF { \l__tblr_vline_count_tl + 0 } = {0}
       {
         \tl_set:Ne \l__tblr_vline_num_tl { 1 }
-        \__tblr_spec_gput:nen { vline }
+        \__tblr_prop_gput:nen { vline }
           { [\int_use:N \c@colnum] / @vline-count } { 1 }
       }
       {
@@ -2426,7 +1844,7 @@
   {
     \tl_set:Ne \l__tblr_vline_count_tl
       { \int_eval:n { \l__tblr_vline_count_tl + 1 } }
-    \__tblr_spec_gput:nee { vline }
+    \__tblr_prop_gput:nee { vline }
       { [\int_use:N \c@colnum] / @vline-count } { \l__tblr_vline_count_tl }
     \tl_set_eq:NN \l__tblr_vline_num_tl \l__tblr_vline_count_tl
   }
@@ -2469,36 +1887,36 @@
     \__tblr_child_parse:ne {#1} { \int_use:N \c@rowcount }
     \__tblr_child_map_inline:n
       {
-        \__tblr_spec_gput:nee { vline }
+        \__tblr_prop_gput:nee { vline }
           { [##1][\int_use:N \c@colnum](\l__tblr_vline_num_tl) / @dash }
           { \exp_not:V \l__tblr_vline_dash_tl }
         \tl_if_empty:NF \l__tblr_vline_wd_tl
           {
-            \__tblr_spec_gput:nee { vline }
+            \__tblr_prop_gput:nee { vline }
               { [##1][\int_use:N \c@colnum](\l__tblr_vline_num_tl) / wd }
               { \l__tblr_vline_wd_tl }
           }
         \tl_if_empty:NF \l__tblr_vline_fg_tl
           {
-            \__tblr_spec_gput:nee { vline }
+            \__tblr_prop_gput:nee { vline }
               { [##1][\int_use:N \c@colnum](\l__tblr_vline_num_tl) / fg }
               { \l__tblr_vline_fg_tl }
           }
         \tl_if_empty:NF \l__tblr_vline_bg_tl
           {
-            \__tblr_spec_gput:nee { vline }
+            \__tblr_prop_gput:nee { vline }
               { [##1][\int_use:N \c@colnum](\l__tblr_vline_num_tl) / bg }
               { \l__tblr_vline_bg_tl }
           }
         \tl_if_empty:NF \l__tblr_vline_abovepos_tl
           {
-            \__tblr_spec_gput:nee { vline }
+            \__tblr_prop_gput:nee { vline }
               { [##1][\int_use:N \c@colnum](\l__tblr_vline_num_tl) / abovepos }
               { \l__tblr_vline_abovepos_tl }
           }
         \tl_if_empty:NF \l__tblr_vline_belowpos_tl
           {
-            \__tblr_spec_gput:nee { vline }
+            \__tblr_prop_gput:nee { vline }
               { [##1][\int_use:N \c@colnum](\l__tblr_vline_num_tl) / belowpos }
               { \l__tblr_vline_belowpos_tl }
           }
@@ -2560,7 +1978,7 @@
   {
     \tl_if_exist:cT { c__tblr_pagebreak_ #1 _tl }
       {
-        \__tblr_spec_gput:nee { hline }
+        \__tblr_prop_gput:nee { hline }
           { [\int_use:N \c@rownum] / @pagebreak }
           { \tl_use:c { c__tblr_pagebreak_ #1 _tl } }
       }
@@ -2770,9 +2188,9 @@
 
 \cs_new_protected:Npn \__tblr_cell_preto_text:nnn #1 #2 #3
   {
-    \tl_set:Ne \l__tblr_cell_text_tl { \__tblr_spec_item:nn { text } { [#1][#2] } }
+    \tl_set:Ne \l__tblr_cell_text_tl { \__tblr_prop_item:nn { text } { [#1][#2] } }
     \tl_put_left:Nn \l__tblr_cell_text_tl {#3}
-    \__tblr_spec_gput:nnV { text } { [#1][#2] } \l__tblr_cell_text_tl
+    \__tblr_prop_gput:nnV { text } { [#1][#2] } \l__tblr_cell_text_tl
   }
 \cs_generate_variant:Nn \__tblr_cell_preto_text:nnn { nen, enn, een }
 
@@ -2784,9 +2202,9 @@
 
 \cs_new_protected:Npn \__tblr_cell_appto_text:nnn #1 #2 #3
   {
-    \tl_set:Ne \l__tblr_cell_text_tl { \__tblr_spec_item:ne { text } { [#1][#2] } }
+    \tl_set:Ne \l__tblr_cell_text_tl { \__tblr_prop_item:ne { text } { [#1][#2] } }
     \tl_put_right:Nn \l__tblr_cell_text_tl {#3}
-    \__tblr_spec_gput:neV { text } { [#1][#2] } \l__tblr_cell_text_tl
+    \__tblr_prop_gput:neV { text } { [#1][#2] } \l__tblr_cell_text_tl
   }
 \cs_generate_variant:Nn \__tblr_cell_appto_text:nnn { nen, enn, een }
 
@@ -2848,7 +2266,7 @@
           { ! \lTblrCellBreakBool }
           { \int_compare_p:nNn {\l__tblr_i_tl} > {\c@rownum} }
           {
-            \__tblr_spec_gput:nen {hline} { [\l__tblr_i_tl] / @pagebreak } {-1}
+            \__tblr_prop_gput:nen {hline} { [\l__tblr_i_tl] / @pagebreak } {-1}
           }
         \int_step_variable:nnNn
           { \int_use:N \c@colnum } { \int_eval:n { \c@colnum + #2 - 1 } }
@@ -2863,12 +2281,12 @@
               }
             \int_compare:nNnF { \l__tblr_i_tl } = { \c@rownum }
               {
-                \__tblr_spec_gput:nen { hline }
+                \__tblr_prop_gput:nen { hline }
                   { [\l__tblr_i_tl][\l__tblr_j_tl] / omit } {true}
               }
             \int_compare:nNnF { \l__tblr_j_tl } = { \c@colnum }
               {
-                \__tblr_spec_gput:nee { vline }
+                \__tblr_prop_gput:nee { vline }
                   { [\l__tblr_i_tl][\l__tblr_j_tl] / omit } {true}
               }
           }
@@ -2878,16 +2296,16 @@
       {
         \int_max:nn
           {
-            \__tblr_spec_item:ne { vline } { [\int_use:N \c@colnum] / @vline-count }
+            \__tblr_prop_item:ne { vline } { [\int_use:N \c@colnum] / @vline-count }
           }
           { 1 }
       }
     \int_step_variable:nnNn
       { \c@rownum } { \int_eval:n { \c@rownum + #1 - 2 } } \l__tblr_i_tl
       {
-        \__tblr_spec_gput:nee { vline }
+        \__tblr_prop_gput:nee { vline }
           { [\l__tblr_i_tl][\int_use:N \c@colnum](\l__tblr_n_tl) / belowpos } {1}
-        \__tblr_spec_gput:nee { vline }
+        \__tblr_prop_gput:nee { vline }
           { [\l__tblr_i_tl][\int_eval:n {\c@colnum + #2}](1) / belowpos } {1}
       }
   }
@@ -3632,7 +3050,6 @@
     \__tblr_hook_use:n { trial/before }
     \bool_set_true:N \lTblrMeasuringBool
     \__tblr_clear_prop_lists:
-    \__tblr_clear_spec_lists:
     \LogTblrTracing { step = init ~ table ~ outer ~ spec}
     \__tblr_init_table_outer_spec:
     \LogTblrTracing { step = parse ~ table ~ options }
@@ -3643,7 +3060,6 @@
     \LogTblrTracing { step = split ~ table}
     \__tblr_split_table:n {#3}
     \LogTblrTracing { command }
-    \bool_if:NT \g__tblr_use_intarray_bool { \__tblr_init_table_data: }
     \LogTblrTracing { step = init ~ table ~ inner ~ spec}
     \__tblr_init_table_inner_spec:
     \LogTblrTracing { inner }
@@ -3693,7 +3109,7 @@
 \cs_new_protected:Npn \__tblr_modify_table_body:
   {
     \__tblr_hook_split_before:
-    \tl_set:Ne \l__tblr_expand_tl { \__tblr_spec_item:nn { outer } { expand } }
+    \tl_set:Ne \l__tblr_expand_tl { \__tblr_prop_item:nn { outer } { expand } }
     \tl_map_inline:Nn \l__tblr_expand_tl
       {
         \__tblr_expand_table_body:NN \l__tblr_body_tl ##1
@@ -3849,7 +3265,7 @@
         \int_incr:N \c@colnum
         \__tblr_extract_table_commands:N \l_tmpa_tl
         \__tblr_trim_par_space_tokens:N \l_tmpa_tl
-        \__tblr_spec_gput:neV { text } { [#1][\int_use:N \c@colnum] } \l_tmpa_tl
+        \__tblr_prop_gput:neV { text } { [#1][\int_use:N \c@colnum] } \l_tmpa_tl
       }
     %% Decrease row count by 1 if the last row has only one empty cell text
     %% We need to do it here since the > or < column type may add text to cells
@@ -4076,7 +3492,7 @@
           }
         \prop_map_inline:Nn \g__tblr_initial_hlines_prop
           {
-            \__tblr_spec_gput:nen { hline } { [\l__tblr_i_tl] / ##1 } {##2}
+            \__tblr_prop_gput:nen { hline } { [\l__tblr_i_tl] / ##1 } {##2}
           }
         \int_step_variable:nNn { \c@colcount } \l__tblr_j_tl
           {
@@ -4089,7 +3505,7 @@
       }
     \prop_map_inline:Nn \g__tblr_initial_hlines_prop
       {
-        \__tblr_spec_gput:nen { hline }
+        \__tblr_prop_gput:nen { hline }
           { [\int_eval:n { \c@rowcount + 1}] / ##1 } {##2}
       }
     \int_step_variable:nNn { \c@colcount } \l__tblr_j_tl
@@ -4100,12 +3516,12 @@
           }
         \prop_map_inline:Nn \g__tblr_initial_vlines_prop
           {
-            \__tblr_spec_gput:nen { vline } { [\l__tblr_j_tl] / ##1 } {##2}
+            \__tblr_prop_gput:nen { vline } { [\l__tblr_j_tl] / ##1 } {##2}
           }
       }
     \prop_map_inline:Nn \g__tblr_initial_vlines_prop
       {
-        \__tblr_spec_gput:nen { vline }
+        \__tblr_prop_gput:nen { vline }
           { [\int_eval:n { \c@colcount + 1}] / ##1 } {##2}
       }
     \__tblr_keys_set:nv { table/inner }
@@ -4281,14 +3697,14 @@
 
 \cs_new_protected:Npn \__tblr_outer_gput_spec:nn #1 #2
   {
-    \__tblr_spec_gput:nen { outer } {#1} {#2}
+    \__tblr_prop_gput:nen { outer } {#1} {#2}
   }
 \cs_generate_variant:Nn \__tblr_outer_gput_spec:nn { ne }
 
 \cs_new_protected:Npn \__tblr_outer_gconcat_spec:nn #1 #2
   {
     \__tblr_outer_gput_spec:ne
-      {#1} { \__tblr_spec_item:nn { outer } { #1 } \exp_not:n { #2 } }
+      {#1} { \__tblr_prop_item:nn { outer } { #1 } \exp_not:n { #2 } }
   }
 
 \msg_new:nnn { tabularray } { unknown-outer-key }
@@ -4486,7 +3902,7 @@
   {
     \dim_zero:N \l__tblr_w_dim
     \tl_set:Ne \l__tblr_n_tl
-      { \__tblr_spec_item:ne { vline } { [#2] / @vline-count } }
+      { \__tblr_prop_item:ne { vline } { [#2] / @vline-count } }
     \int_compare:nNnT { \l__tblr_n_tl } > {0}
       {
         \tl_set:Ne \l__tblr_s_tl
@@ -4499,17 +3915,17 @@
                   {#1} {#2} {##1} {1pt} {1pt}
               }
             \tl_set:Ne \l__tblr_w_tl { \dim_eval:n { \box_wd:N \l__tblr_b_box } }
-            \__tblr_spec_gput_if_larger:nee { vline }
+            \__tblr_prop_gput_if_larger:nee { vline }
               { [#2](##1) / @vline-width } { \l__tblr_w_tl }
             \dim_add:Nn \l__tblr_w_dim
               {
-                \__tblr_spec_item:nn  { vline } { [#2](##1) / @vline-width }
+                \__tblr_prop_item:nn  { vline } { [#2](##1) / @vline-width }
               }
             \dim_add:Nn \l__tblr_w_dim { \l__tblr_s_tl }
           }
         \dim_add:Nn \l__tblr_w_dim { - \l__tblr_s_tl }
       }
-    \__tblr_spec_gput_if_larger:nee { vline }
+    \__tblr_prop_gput_if_larger:nee { vline }
       { [#2]/ @vline-width } { \dim_use:N \l__tblr_w_dim }
   }
 
@@ -4520,11 +3936,11 @@
   {
     \group_begin:
     \tl_set:Ne \l__tblr_w_tl
-      { \__tblr_spec_item:ne { vline } { [#1][#2](#3) / wd } }
+      { \__tblr_prop_item:ne { vline } { [#1][#2](#3) / wd } }
     \tl_if_empty:NF \l__tblr_w_tl
       { \dim_set:Nn \lTblrDefaultVruleWidthDim { \l__tblr_w_tl } }
     \tl_set:Ne \l__tblr_d_tl
-      { \__tblr_spec_item:ne { vline } { [#1][#2](#3) / @dash } }
+      { \__tblr_prop_item:ne { vline } { [#1][#2](#3) / @dash } }
     \tl_set:Ne \l__tblr_b_tl { \tl_tail:N \l__tblr_d_tl }
     \tl_if_head_eq_meaning:VNTF \l__tblr_d_tl \q__tblr_dash
       {
@@ -4554,7 +3970,7 @@
   {
     \dim_zero:N \l__tblr_h_dim
     \tl_set:Ne \l__tblr_n_tl
-      { \__tblr_spec_item:ne { hline } { [#1] / @hline-count } }
+      { \__tblr_prop_item:ne { hline } { [#1] / @hline-count } }
     \int_compare:nNnT { \l__tblr_n_tl } > {0}
       {
         \tl_set:Ne \l__tblr_s_tl
@@ -4568,17 +3984,17 @@
                 \dim_eval:n
                   { \box_ht:N \l__tblr_b_box + \box_dp:N \l__tblr_b_box }
               }
-            \__tblr_spec_gput_if_larger:nee { hline }
+            \__tblr_prop_gput_if_larger:nee { hline }
               { [#1](##1) / @hline-height } { \l__tblr_h_tl }
             \dim_add:Nn \l__tblr_h_dim
               {
-                \__tblr_spec_item:nn  { hline } { [#1](##1) / @hline-height }
+                \__tblr_prop_item:nn  { hline } { [#1](##1) / @hline-height }
               }
             \dim_add:Nn \l__tblr_h_dim { \l__tblr_s_tl }
           }
         \dim_add:Nn \l__tblr_h_dim { - \l__tblr_s_tl }
       }
-    \__tblr_spec_gput_if_larger:nee { hline }
+    \__tblr_prop_gput_if_larger:nee { hline }
       { [#1] / @hline-height } { \dim_use:N \l__tblr_h_dim }
   }
 
@@ -4588,11 +4004,11 @@
   {
     \group_begin:
     \tl_set:Ne \l__tblr_w_tl
-      { \__tblr_spec_item:ne { hline } { [#1][#2](#3) / wd } }
+      { \__tblr_prop_item:ne { hline } { [#1][#2](#3) / wd } }
     \tl_if_empty:NF \l__tblr_w_tl
       { \dim_set:Nn \lTblrDefaultHruleWidthDim { \l__tblr_w_tl } }
     \tl_set:Ne \l__tblr_d_tl
-      { \__tblr_spec_item:ne { hline } { [#1][#2](#3) / @dash } }
+      { \__tblr_prop_item:ne { hline } { [#1][#2](#3) / @dash } }
     \tl_set:Ne \l__tblr_a_tl { \tl_head:N \l__tblr_d_tl }
     \tl_set:Ne \l__tblr_b_tl { \tl_tail:N \l__tblr_d_tl }
     \tl_if_head_eq_meaning:VNTF \l__tblr_d_tl \q__tblr_dash
@@ -4675,9 +4091,7 @@
         \int_incr:N \c@rownum
         \int_zero:N \c@colnum
         \__tblr_update_rowsep_registers:
-        %% Note that \__tblr_data_item always returns nonempty value,
-        %% but \__tblr_prop_item may return empty value.
-        %% To make \__tblr_map_data_to_prop: work, we need to add + 0pt.
+        %% The item is empty when no height was set, hence + 0pt
         \tl_set:Ne \l__tblr_h_tl
           {
             \__tblr_data_item:nen { row } { \int_use:N \c@rownum } { height }
@@ -4786,7 +4200,7 @@
           { \int_eval:n { #2 + \__tblr_data_item:neen { cell } {#1} {#2} { colspan } - 1 } }
           { rightsep }
       }
-    \tl_set:Ne \l__tblr_c_tl { \__tblr_spec_item:ne { text } {[#1][#2]} }
+    \tl_set:Ne \l__tblr_c_tl { \__tblr_prop_item:ne { text } {[#1][#2]} }
     %% when the cell text is guarded by a pair of curly braces,
     %% we unbrace it and ignore cmd option of the cell, see issue #90.
     \bool_lazy_and:nnTF
@@ -5238,7 +4652,7 @@
           }
           { \dim_sub:Nn \l__tblr_column_target_dim { \l__tblr_a_tl } }
         \tl_set:Ne \l__tblr_a_tl
-          { \__tblr_spec_item:ne { vline } { [\l__tblr_j_tl] / @vline-width } }
+          { \__tblr_prop_item:ne { vline } { [\l__tblr_j_tl] / @vline-width } }
         \tl_set:Ne \l__tblr_b_tl
           { \__tblr_data_item:nen { column } { \l__tblr_j_tl } { leftsep } }
         \tl_set:Ne \l__tblr_c_tl
@@ -5251,7 +4665,7 @@
       }
     \tl_set:Ne \l__tblr_a_tl
       {
-        \__tblr_spec_item:ne { vline }
+        \__tblr_prop_item:ne { vline }
           { [\int_eval:n {\c@colcount + 1}] / @vline-width }
       }
     \tl_if_empty:NF \l__tblr_a_tl
@@ -5451,7 +4865,7 @@
                     \__tblr_data_item:nen { column }
                       { \int_eval:n { \l__tblr_j_tl - 1 } } { rightsep }
                     +
-                    \__tblr_spec_item:ne { vline }
+                    \__tblr_prop_item:ne { vline }
                       { [\l__tblr_j_tl] / @vline-width }
                     +
                     \__tblr_data_item:nen { column } { \l__tblr_j_tl } { leftsep }
@@ -5483,7 +4897,7 @@
                     \__tblr_data_item:nen { row }
                       { \int_eval:n {\l__tblr_i_tl - 1} } { belowsep }
                     +
-                    \__tblr_spec_item:ne { hline }
+                    \__tblr_prop_item:ne { hline }
                       { [\l__tblr_i_tl] / @hline-height }
                     +
                     \__tblr_data_item:nen { row } { \l__tblr_i_tl } { abovesep }
@@ -6135,7 +5549,7 @@
 
 \NewExpandableDocumentCommand \InsertTblrText { m }
   {
-    \__tblr_spec_item:nn { outer } {#1}
+    \__tblr_prop_item:nn { outer } {#1}
   }
 
 \NewExpandableDocumentCommand \InsertTblrMore { m }
@@ -6679,7 +6093,7 @@
       {
         \dim_add:Nn \lTblrTableWidthDim
           {
-            \__tblr_spec_item:nn { vline } { [##1] / @vline-width }
+            \__tblr_prop_item:nn { vline } { [##1] / @vline-width }
             +
             \__tblr_data_item:nnn { column } {##1} { leftsep }
             +
@@ -6690,7 +6104,7 @@
       }
     \dim_add:Nn \lTblrTableWidthDim
       {
-        \__tblr_spec_item:ne { vline }
+        \__tblr_prop_item:ne { vline }
           { [\int_eval:n { \c@colcount + 1 }] / @vline-width }
       }
   }
@@ -6809,7 +6223,7 @@
         \box_use:N \l_tmpa_box
         \dim_compare:nNnT
           { \box_ht:N \l_tmpa_box + \box_dp:N \l_tmpa_box } > { 0pt }
-          { \skip_vertical:n { \__tblr_spec_item:nn { outer } { headsep } } }
+          { \skip_vertical:n { \__tblr_prop_item:nn { outer } { headsep } } }
       }
   }
 
@@ -6822,7 +6236,7 @@
         \vbox_set:Nn \l_tmpb_box {#2}
         \dim_compare:nNnT
           { \box_ht:N \l_tmpb_box + \box_dp:N \l_tmpb_box } > { 0pt }
-          { \skip_vertical:n { \__tblr_spec_item:nn { outer } { footsep } } }
+          { \skip_vertical:n { \__tblr_prop_item:nn { outer } { footsep } } }
         \box_use:N \l_tmpb_box
       }
   }
@@ -6833,21 +6247,21 @@
   {
     \__tblr_hook_use:n { table/before }
     \tl_set:Ne \lTblrPortraitTypeTl
-      { \__tblr_spec_item:nn { outer } { portrait } }
+      { \__tblr_prop_item:nn { outer } { portrait } }
     \tl_if_eq:NnTF \lTblrPortraitTypeTl { long }
       {
-        \__tblr_build_long_table:e { \__tblr_spec_item:nn { outer } { halign } }
+        \__tblr_build_long_table:e { \__tblr_prop_item:nn { outer } { halign } }
       }
       {
         \tl_if_eq:NnTF \lTblrPortraitTypeTl { tall }
           {
             \__tblr_build_tall_table:e
-              { \__tblr_spec_item:nn { outer } { baseline } }
+              { \__tblr_prop_item:nn { outer } { baseline } }
           }
           {
             \tl_set:Nn \lTblrPortraitTypeTl { short }
             \__tblr_build_short_table:e
-              { \__tblr_spec_item:nn { outer } { baseline } }
+              { \__tblr_prop_item:nn { outer } { baseline } }
           }
       }
     \__tblr_hook_use:n { table/after }
@@ -6875,7 +6289,7 @@
     \LogTblrTracing { page }
     \dim_compare:nNnTF { \pagegoal } = { \maxdimen }
       { \hbox{}\kern-\topskip\nobreak }
-      { \skip_vertical:n { \__tblr_spec_item:nn { outer } { presep } } }
+      { \skip_vertical:n { \__tblr_prop_item:nn { outer } { presep } } }
     \LogTblrTracing { page }
     \nointerlineskip
     \mode_leave_vertical:
@@ -6980,7 +6394,7 @@
     \__tblr_build_page_table:nee {#1}
       { \int_use:N \l__tblr_long_from_int }
       { \int_use:N \l__tblr_long_to_int }
-    \skip_vertical:n { \__tblr_spec_item:nn { outer } { postsep } }
+    \skip_vertical:n { \__tblr_prop_item:nn { outer } { postsep } }
     \nointerlineskip
   }
 \cs_generate_variant:Nn \__tblr_build_long_table:n { e }
@@ -7003,14 +6417,14 @@
             +
             \__tblr_data_item:nen { row } { \int_use:N #2 } { belowsep }
             +
-            \__tblr_spec_item:ne { hline }
+            \__tblr_prop_item:ne { hline }
               { [ \int_eval:n { #2 + 1 } ] / @hline-height }
           }
         \int_compare:nNnTF {#2} < {#1}
           {
             \tl_set:Ne \l__tblr_b_tl
               {
-                \__tblr_spec_item:ne { hline }
+                \__tblr_prop_item:ne { hline }
                   { [ \int_eval:n { #2 + 1 } ] / @pagebreak }
               }
             % Note that \l__tblr_b_tl may be empty
@@ -7416,7 +6830,7 @@
 
 \cs_new_nopar:Npn \__tblr_valign_get_hline_total:n #1
   {
-    \__tblr_spec_item:ne { hline } { [#1] / @hline-height }
+    \__tblr_prop_item:ne { hline } { [#1] / @hline-height }
   }
 
 \cs_new_nopar:Npn \__tblr_valign_get_row_total:n #1
@@ -7471,9 +6885,9 @@
 \cs_new_protected:Npn \__tblr_build_hline_segment:nn #1 #2
   {
     \tl_set:Ne \l__tblr_n_tl
-      { \__tblr_spec_item:ne { hline } { [#1] / @hline-count } }
+      { \__tblr_prop_item:ne { hline } { [#1] / @hline-count } }
     \tl_set:Ne \l__tblr_o_tl
-      { \__tblr_spec_item:ne { hline } { [#1][#2] / omit } }
+      { \__tblr_prop_item:ne { hline } { [#1][#2] / omit } }
     \__tblr_get_col_outer_width_border_width:nNN {#2}
       \l__tblr_col_o_wd_dim \l__tblr_col_b_wd_dim
     \tl_if_empty:NTF \l__tblr_o_tl
@@ -7503,14 +6917,14 @@
         \int_step_inline:nn { \l__tblr_n_tl }
           {
             \tl_set:Ne \l__tblr_h_tl
-              { \__tblr_spec_item:ne { hline } { [#1](##1) / @hline-height } }
+              { \__tblr_prop_item:ne { hline } { [#1](##1) / @hline-height } }
             \tl_set:Ne \l__tblr_bg_tl
-              { \__tblr_spec_item:ne { hline } { [#1][#2](##1) / bg } }
+              { \__tblr_prop_item:ne { hline } { [#1][#2](##1) / bg } }
             \hrule height \c_zero_dim
             \dim_set:Nn \l__tblr_tmpa_dim
-              { \__tblr_spec_item:ne { vline } { [#2] / @vline-width } }
+              { \__tblr_prop_item:ne { vline } { [#2] / @vline-width } }
             \dim_set:Nn \l__tblr_tmpb_dim
-              { \__tblr_spec_item:ne { vline } { [\int_eval:n { #2 + 1 }] / @vline-width } }
+              { \__tblr_prop_item:ne { vline } { [\int_eval:n { #2 + 1 }] / @vline-width } }
             \dim_set:Nn \l__tblr_tmpc_dim
               { \l__tblr_col_o_wd_dim - \l__tblr_tmpa_dim - \l__tblr_tmpb_dim }
             \hbox_set_to_wd:Nnn \l__tblr_b_box { \dim_max:nn { \c_zero_dim } { \l__tblr_col_o_wd_dim } }
@@ -7525,7 +6939,7 @@
                 \__tblr_get_hline_left_right_skips:nnn {#1} {#2} {##1}
                 \skip_horizontal:N \l__tblr_hline_leftskip_dim
                 \tl_set:Ne \l__tblr_f_tl
-                  { \__tblr_spec_item:ne { hline } { [#1][#2](##1) / fg } }
+                  { \__tblr_prop_item:ne { hline } { [#1][#2](##1) / fg } }
                 \tl_if_empty:NTF \l__tblr_f_tl
                   {
                     \tl_if_empty:NF \lTblrDefaultHruleColorTl
@@ -7552,10 +6966,10 @@
 \cs_new_protected:Npn \__tblr_get_col_outer_width_border_width:nNN #1 #2 #3
   {
     \dim_set:Nn #3
-      { \__tblr_spec_item:ne { vline } { [\int_eval:n {#1 + 1}] / @vline-width } }
+      { \__tblr_prop_item:ne { vline } { [\int_eval:n {#1 + 1}] / @vline-width } }
     \dim_set:Nn #2
       {
-        \__tblr_spec_item:ne { vline } { [#1] / @vline-width }
+        \__tblr_prop_item:ne { vline } { [#1] / @vline-width }
         +
         \__tblr_data_item:nen { column } {#1} { leftsep }
         +
@@ -7575,17 +6989,17 @@
 \cs_new_protected:Npn \__tblr_get_hline_left_right_skips:nnn #1 #2 #3
   {
     \tl_set:Ne \l__tblr_hline_leftpos_tl
-      { \__tblr_spec_item:ne { hline } { [#1][#2](#3) / leftpos } }
+      { \__tblr_prop_item:ne { hline } { [#1][#2](#3) / leftpos } }
     \tl_if_empty:NT \l__tblr_hline_leftpos_tl
       { \tl_set:Nn \l__tblr_hline_leftpos_tl {1} } % default position
     \tl_set:Ne \l__tblr_hline_rightpos_tl
-      { \__tblr_spec_item:ne { hline } { [#1][#2](#3) / rightpos } }
+      { \__tblr_prop_item:ne { hline } { [#1][#2](#3) / rightpos } }
     \tl_if_empty:NT \l__tblr_hline_rightpos_tl
       { \tl_set:Nn \l__tblr_hline_rightpos_tl {1} } % default position
     \fp_compare:nNnT { \l__tblr_hline_leftpos_tl } < {1}
       {
         \dim_set:Nn \l_tmpa_dim
-          { \__tblr_spec_item:ne { vline } { [#2] / @vline-width } }
+          { \__tblr_prop_item:ne { vline } { [#2] / @vline-width } }
         \dim_set:Nn \l_tmpb_dim
           { \__tblr_data_item:nen { column } {#2} { leftsep } }
         \fp_compare:nNnTF { \l__tblr_hline_leftpos_tl } < {0}
@@ -7602,7 +7016,7 @@
       {
         \dim_set:Nn \l_tmpa_dim
           {
-            \__tblr_spec_item:ne { vline }
+            \__tblr_prop_item:ne { vline }
               { [\int_eval:n { #2 + 1 }] / @vline-width }
           }
         \dim_set:Nn \l_tmpb_dim
@@ -7723,9 +7137,9 @@
 \cs_new_protected:Npn \__tblr_build_vline_segment:nn #1 #2
   {
     \tl_set:Ne \l__tblr_n_tl
-      { \__tblr_spec_item:ne { vline } { [#2] / @vline-count } }
+      { \__tblr_prop_item:ne { vline } { [#2] / @vline-count } }
     \tl_set:Ne \l__tblr_o_tl
-      { \__tblr_spec_item:ne { vline } { [#1][#2] / omit } }
+      { \__tblr_prop_item:ne { vline } { [#1][#2] / omit } }
     \tl_if_empty:NTF \l__tblr_o_tl
       {
         \int_compare:nNnT { \l__tblr_n_tl } > {0}
@@ -7738,7 +7152,7 @@
 \cs_new_protected:Npn \__tblr_build_vline_segment_omit:nn #1 #2
   {
     \tl_set:Ne \l__tblr_w_tl
-      { \__tblr_spec_item:ne { vline } { [#2] / @vline-width } }
+      { \__tblr_prop_item:ne { vline } { [#2] / @vline-width } }
     \skip_horizontal:N \l__tblr_w_tl
   }
 
@@ -7764,9 +7178,9 @@
         \int_step_inline:nn { \l__tblr_n_tl }
           {
             \tl_set:Ne \l__tblr_w_tl
-              { \__tblr_spec_item:ne { vline } { [#2](##1) / @vline-width } }
+              { \__tblr_prop_item:ne { vline } { [#2](##1) / @vline-width } }
             \tl_set:Ne \l__tblr_bg_tl
-              { \__tblr_spec_item:ne { vline } { [#1][#2](##1) / bg } }
+              { \__tblr_prop_item:ne { vline } { [#1][#2](##1) / bg } }
             \dim_set:Nn \l__tblr_tmpa_dim
               { 
                 \dim_eval:n 
@@ -7784,7 +7198,7 @@
                     \skip_vertical:n { -\l__tblr_tmpa_dim }
                   }
                 \tl_set:Ne \l__tblr_f_tl
-                  { \__tblr_spec_item:ne { vline } { [#1][#2](##1) / fg } }
+                  { \__tblr_prop_item:ne { vline } { [#1][#2](##1) / fg } }
                 \tl_if_empty:NTF \l__tblr_f_tl
                   {
                     \tl_if_empty:NF \lTblrDefaultVruleColorTl
@@ -7818,7 +7232,7 @@
 \cs_new_protected:Npn \__tblr_get_vline_above_below_skips:nnn #1 #2 #3
   {
     \tl_set:Ne \l__tblr_vline_abovepos_tl
-      { \__tblr_spec_item:ne { vline } { [#1][#2](#3) / abovepos } }
+      { \__tblr_prop_item:ne { vline } { [#1][#2](#3) / abovepos } }
     \tl_if_empty:NT \l__tblr_vline_abovepos_tl
       {
         \tl_set:Nn \l__tblr_vline_abovepos_tl {0} % default position
@@ -7826,7 +7240,7 @@
     \fp_compare:nNnF { \l__tblr_vline_abovepos_tl } = {0}
       {
         \dim_set:Nn \l_tmpa_dim
-          { \__tblr_spec_item:ne { hline } { [#1] / @hline-height } }
+          { \__tblr_prop_item:ne { hline } { [#1] / @hline-height } }
         \fp_compare:nNnTF { \l__tblr_vline_abovepos_tl } < {0}
           {
             \dim_set:Nn \l__tblr_vline_aboveskip_dim
@@ -7840,12 +7254,12 @@
     %% To join two vline segment above and below a cline,
     %% we choose to extend every vline downwards a little (#55, #272).
     \tl_set:Ne \l__tblr_vline_belowpos_tl
-      { \__tblr_spec_item:ne { vline } { [#1][#2](#3) / belowpos } }
+      { \__tblr_prop_item:ne { vline } { [#1][#2](#3) / belowpos } }
     \tl_if_empty:NTF \l__tblr_vline_belowpos_tl
       {
         \dim_set:Nn \l__tblr_vline_belowskip_dim
           {
-            - \__tblr_spec_item:ne { hline }
+            - \__tblr_prop_item:ne { hline }
                 { [\int_eval:n { #1 + 1 }](1) / @hline-height }
             + 0pt
           }
@@ -7853,7 +7267,7 @@
       {
         \dim_set:Nn \l_tmpa_dim
           {
-            \__tblr_spec_item:ne { hline }
+            \__tblr_prop_item:ne { hline }
               { [\int_eval:n { #1 + 1 }] / @hline-height }
           }
         \fp_compare:nNnTF { \l__tblr_vline_belowpos_tl } < {0}
@@ -7949,14 +7363,14 @@
   {
     %% get border style
     \tl_set:Ne \l__tblr_dash_value_tl %% may be empty
-      { \__tblr_spec_item:ne { #3 } { [#1][#2](1) / @dash } }
+      { \__tblr_prop_item:ne { #3 } { [#1][#2](1) / @dash } }
     \tl_if_head_eq_meaning:VNTF \l__tblr_dash_value_tl \q__tblr_dash
       {
         \tl_set:ce { lTblrCell #4 BorderStyleTl }
           { \tl_tail:N \l__tblr_dash_value_tl }
         %% get border width
         \tl_set:Ne \l__tblr_width_value_tl
-          { \__tblr_spec_item:ne { #3 } { [#1][#2](1) / wd } }
+          { \__tblr_prop_item:ne { #3 } { [#1][#2](1) / wd } }
         \tl_if_empty:NTF \l__tblr_width_value_tl
           { \dim_set:cn { lTblrCell #4 BorderWidthDim } { 0.4pt } }
           {
@@ -7965,7 +7379,7 @@
           }
         %% get border color
         \tl_set:ce { lTblrCell #4 BorderColorTl }
-          { \__tblr_spec_item:ne { #3 } { [#1][#2](1) / fg } }
+          { \__tblr_prop_item:ne { #3 } { [#1][#2](1) / fg } }
       }
       {
         \tl_clear:c { lTblrCell #4 BorderStyleTl }
@@ -8205,7 +7619,6 @@
 \bool_new:N \g__tblr_tracing_rowspec_bool
 \bool_new:N \g__tblr_tracing_target_bool
 \bool_new:N \g__tblr_tracing_cellspan_bool
-\bool_new:N \g__tblr_tracing_intarray_bool
 \bool_new:N \g__tblr_tracing_page_bool
 \bool_new:N \g__tblr_tracing_step_bool
 
@@ -8241,8 +7654,9 @@
     -target .code:n = \bool_gset_false:N \g__tblr_tracing_target_bool,
     +cellspan .code:n = \bool_gset_true:N \g__tblr_tracing_cellspan_bool,
     -cellspan .code:n = \bool_gset_false:N \g__tblr_tracing_cellspan_bool,
-    +intarray .code:n = \bool_gset_true:N \g__tblr_tracing_intarray_bool,
-    -intarray .code:n = \bool_gset_false:N \g__tblr_tracing_intarray_bool,
+    %% intarray storage no longer exists; the keys are accepted and ignored
+    +intarray .code:n = { },
+    -intarray .code:n = { },
     +page .code:n = \bool_gset_true:N \g__tblr_tracing_page_bool,
     -page .code:n = \bool_gset_false:N \g__tblr_tracing_page_bool,
     +step .code:n = \bool_gset_true:N \g__tblr_tracing_step_bool,
@@ -8268,7 +7682,6 @@
     \bool_gset_true:N \g__tblr_tracing_rowspec_bool
     \bool_gset_true:N \g__tblr_tracing_target_bool
     \bool_gset_true:N \g__tblr_tracing_cellspan_bool
-    \bool_gset_true:N \g__tblr_tracing_intarray_bool
     \bool_gset_true:N \g__tblr_tracing_page_bool
     \bool_gset_true:N \g__tblr_tracing_step_bool
   }
@@ -8290,7 +7703,6 @@
     \bool_gset_false:N \g__tblr_tracing_rowspec_bool
     \bool_gset_false:N \g__tblr_tracing_target_bool
     \bool_gset_false:N \g__tblr_tracing_cellspan_bool
-    \bool_gset_false:N \g__tblr_tracing_intarray_bool
     \bool_gset_false:N \g__tblr_tracing_page_bool
     \bool_gset_false:N \g__tblr_tracing_step_bool
   }
@@ -8314,7 +7726,7 @@
 
 \cs_new_protected:Npn \__tblr_log_tracing_text:
   {
-    \__tblr_spec_log:n { text }
+    \__tblr_prop_log:n { text }
   }
 
 \cs_new_protected:Npn \__tblr_log_tracing_command:
@@ -8336,7 +7748,7 @@
 
 \cs_new_protected:Npn \__tblr_log_tracing_outer:
   {
-    \__tblr_spec_log:n { outer }
+    \__tblr_prop_log:n { outer }
   }
 
 \cs_new_protected:Npn \__tblr_log_tracing_inner:
@@ -8361,12 +7773,12 @@
 
 \cs_new_protected:Npn \__tblr_log_tracing_vline:
   {
-    \__tblr_spec_log:n { vline }
+    \__tblr_prop_log:n { vline }
   }
 
 \cs_new_protected:Npn \__tblr_log_tracing_hline:
   {
-    \__tblr_spec_log:n { hline }
+    \__tblr_prop_log:n { hline }
   }
 
 \cs_new_protected:Npn \__tblr_log_tracing_colspec:
@@ -8665,7 +8077,7 @@
     \cs_set_protected:Npn \__tblr_hook_split_before:
       {
         \tl_set:Ne \l__tblr_evaluate_tl
-          { \__tblr_spec_item:nn { outer } { evaluate } }
+          { \__tblr_prop_item:nn { outer } { evaluate } }
         \tl_if_empty:NF \l__tblr_evaluate_tl
           {
             \tl_if_eq:NnTF \l__tblr_evaluate_tl { all }
@@ -8710,11 +8122,11 @@
       }
     \prgNewFunction \cellGetText { m m }
       {
-        \expWhole { \__tblr_spec_item:nn { text } { [##1][##2] } }
+        \expWhole { \__tblr_prop_item:nn { text } { [##1][##2] } }
       }
     \prgNewFunction \cellSetText { m m m }
       {
-        \__tblr_spec_gput:nnn { text } { [##1][##2] } {##3}
+        \__tblr_prop_gput:nnn { text } { [##1][##2] } {##3}
       }
     \prgNewFunction \cellSetStyle { m m m }
       {
@@ -8811,7 +8223,6 @@
     \RequirePackage { siunitx }
     \NewTblrColumnType { S } [1] [] { Q[si = {##1}, c] }
     \NewTblrColumnType { s } [1] [] { Q[si = {##1}, c, cmd = \TblrUnit] }
-    \__tblr_data_new_key:nnn { cell } { si } { str }
     \__tblr_keys_define:nn { column/inner }
       {
         si .code:n = \__tblr_siunitx_setcolumn:n {##1}
@@ -9018,7 +8429,7 @@
               {
                 \dim_add:Nn \l__tblr_cell_hanchor_dim
                   {
-                    \__tblr_spec_item:ne { vline }
+                    \__tblr_prop_item:ne { vline }
                       { [ \int_eval:n { \c@colnum + ####1 } ] / @vline-width }
                     +
                     \__tblr_data_item:nen { column }
@@ -9046,7 +8457,7 @@
                 \__tblr_get_table_depth:
                 \dim_set:Nn \l__tblr_last_vline_wd_dim
                   {
-                    \__tblr_spec_item:ne { vline }
+                    \__tblr_prop_item:ne { vline }
                       { [ \int_eval:n { \c@colcount + 1 } ] / @vline-width }
                   }
                 \__tblr_tikz_make_table_node:
