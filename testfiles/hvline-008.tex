@@ -1,0 +1,80 @@
+\documentclass{article}
+
+\input{regression-test}
+
+\setlength\parindent{0pt}
+
+\newcommand\TestTable[1]{%
+  \begin{tblr}{row{odd} = {bg=cyan!50}, row{even} = {bg=pink}, #1}
+    A & B & C \\
+    D & E & F \\
+    G & H & I \\
+  \end{tblr}\hfill}
+\newcommand\TestFill[1]{%
+  \TestTable{#1}%
+  \TestTable{rulefill=before, #1}%
+  \TestTable{rulefill=after, #1}%
+  \TestTable{rulefill=yellow, #1}\null\par\medskip}
+
+\SetTblrInner{rowsep=1pt}
+
+\begin{document}
+
+\START
+\hrule\medskip
+
+\BEGINTEST{rulefill with partial rules}
+\TestFill{hline{2} = {2}{4pt}, vline{2} = {1}{4pt}}
+\TestFill{hline{2} = {1}{1pt}, hline{2} = {2}{4pt}, vline{3} = {1}{1pt}, vline{3} = {2}{4pt}}
+\ENDTEST
+
+\medskip\hrule\medskip
+
+\BEGINTEST{rulefill with missing and dashed rules}
+\TestFill{
+  hline{1,3,4} = {4pt}, hline{2} = {2-3}{4pt},
+  vline{1,2,4} = {4pt}, vline{3} = {1,3}{4pt},
+}
+\TestFill{hlines = {3pt, dashed}, vlines = {3pt, dashed}}
+\ENDTEST
+
+\medskip\hrule\medskip
+
+\BEGINTEST{rulefill with double rules}
+\TestFill{
+  hline{2} = {1}{-}{2pt}, hline{2} = {2}{-}{2pt},
+  vline{2} = {1}{-}{2pt, dashed}, vline{2} = {2}{-}{2pt},
+}
+\ENDTEST
+
+\medskip\hrule\medskip
+
+\BEGINTEST{rulefill with multispan cells}
+\TestFill{cell{1}{1} = {r=2,c=2}{bg=green!50}, hline{2,3} = {3}{4pt}, vline{2,3} = {3}{4pt}}
+\TestFill{cell{2}{2} = {c=2}{bg=green!50}, hline{2,3} = {1}{4pt}, vline{2,3} = {1}{4pt}}
+\ENDTEST
+
+\medskip\hrule\medskip
+
+\BEGINTEST{rulefill and bgcolor of rules}
+\TestFill{
+  hline{2} = {2-3}{3pt, dashed, fg=black, bg=orange},
+  hline{3} = {3pt, dashed}, vlines = {3pt},
+}
+\ENDTEST
+
+\medskip\hrule\medskip
+
+\BEGINTEST{rulefill with uncolored cells, reset and nested tables}
+\TestFill{row{2} = {bg=}, hline{2,3} = {2}{4pt}}
+\SetTblrInner{rulefill=before}
+\TestTable{hline{2} = {2}{4pt}}
+\TestTable{rulefill=, hline{2} = {2}{4pt}}
+\TestTable{rulefill=none, hline{2} = {2}{4pt}}
+\TestTable{hline{2} = {2}{4pt}, cell{2}{2} = {cmd={%
+  \begin{tblr}{rulefill=after, rows={bg=olive!50}, row{2}={bg=teal!50}, hline{2}={1}{3pt}}
+    x & y \\ x & y \\
+  \end{tblr}}}}\null
+\ENDTEST
+
+\end{document}
