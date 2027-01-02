@@ -1,3 +1,18 @@
+# [v2027A] - Unreleased
+
+A major overhaul of the codebase.
+
+## Added
+
+- - `clear` key for cells, rows and columns (#450)
+
+## Changed
+
+- Store table data in one control sequence per entry
+- Bump kernel support to 2024-12-09
+- Remove a trailing `\par` in a cell with a quark (#623)
+- Store `preto` and `appto` apart from cell text (#450)
+
 # [v2026A] - 2026-12-26
 
 Change of ownership to TeXackers team.
