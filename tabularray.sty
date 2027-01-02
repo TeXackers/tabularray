@@ -35,7 +35,7 @@
     Your ~ LaTeX ~ release ~ is ~ too ~ old. \\
     Please ~ update ~ it ~ to ~ 2022-11-01 ~ first.
   }
-\@ifl@t@r\fmtversion{2022-11-01}{}{
+\@ifl@t@r\fmtversion{2024-12-09}{}{
   \msg_error:nn { tabularray } { latex-too-old }
 }
 
@@ -488,6 +488,10 @@
   {
     \__tblr_prop_gclear_new:c
       { g__tblr_text_ \int_use:N \gTblrLevelInt _prop }
+    \__tblr_prop_gclear_new:c
+      { g__tblr_preto_ \int_use:N \gTblrLevelInt _prop }
+    \__tblr_prop_gclear_new:c
+      { g__tblr_appto_ \int_use:N \gTblrLevelInt _prop }
     \__tblr_prop_gclear_new:c
       { g__tblr_command_ \int_use:N \gTblrLevelInt _prop }
     \__tblr_prop_gclear_new:c
@@ -2161,6 +2165,10 @@
     cmd     .code:n = \__tblr_cell_gput:nn { cmd } {#1},
     preto   .code:n = \__tblr_cell_preto_text:n {#1},
     appto   .code:n = \__tblr_cell_appto_text:n {#1},
+    clear   .code:n =
+      \__tblr_cell_clear:een
+        { \int_use:N \c@rownum } { \int_use:N \c@colnum } {#1},
+    clear   .value_required:n = true,
     unknown .code:n = \__tblr_cell_unknown_key:V \l_keys_key_str,
   }
 
@@ -2186,11 +2194,15 @@
       { \int_use:N \c@rownum } { \int_use:N \c@colnum } {#1}
   }
 
+%% The content of a cell is kept in three parts: preto, the body from the
+%% table itself (data name "text"), and appto. They are only joined when the
+%% cell is typeset, so each part can be changed or cleared on its own.
+
 \cs_new_protected:Npn \__tblr_cell_preto_text:nnn #1 #2 #3
   {
-    \tl_set:Ne \l__tblr_cell_text_tl { \__tblr_prop_item:nn { text } { [#1][#2] } }
+    \tl_set:Ne \l__tblr_cell_text_tl { \__tblr_prop_item:nn { preto } { [#1][#2] } }
     \tl_put_left:Nn \l__tblr_cell_text_tl {#3}
-    \__tblr_prop_gput:nnV { text } { [#1][#2] } \l__tblr_cell_text_tl
+    \__tblr_prop_gput:nnV { preto } { [#1][#2] } \l__tblr_cell_text_tl
   }
 \cs_generate_variant:Nn \__tblr_cell_preto_text:nnn { nen, enn, een }
 
@@ -2202,11 +2214,54 @@
 
 \cs_new_protected:Npn \__tblr_cell_appto_text:nnn #1 #2 #3
   {
-    \tl_set:Ne \l__tblr_cell_text_tl { \__tblr_prop_item:ne { text } { [#1][#2] } }
+    \tl_set:Ne \l__tblr_cell_text_tl { \__tblr_prop_item:nn { appto } { [#1][#2] } }
     \tl_put_right:Nn \l__tblr_cell_text_tl {#3}
-    \__tblr_prop_gput:neV { text } { [#1][#2] } \l__tblr_cell_text_tl
+    \__tblr_prop_gput:nnV { appto } { [#1][#2] } \l__tblr_cell_text_tl
   }
 \cs_generate_variant:Nn \__tblr_cell_appto_text:nnn { nen, enn, een }
+
+%% The complete content of cell #1 #2
+%% (#1 and #2 may be variables, so the keys are expanded before the lookup)
+\cs_new:Npn \__tblr_cell_content:nn #1 #2
+  {
+    \__tblr_prop_item:ne { preto } { [#1][#2] }
+    \__tblr_prop_item:ne { text } { [#1][#2] }
+    \__tblr_prop_item:ne { appto } { [#1][#2] }
+  }
+
+%% Replace the complete content of cell #1 #2
+\cs_new_protected:Npn \__tblr_cell_content_gset:nnn #1 #2 #3
+  {
+    \__tblr_prop_gput:nnn { preto } { [#1][#2] } { }
+    \__tblr_prop_gput:nnn { text } { [#1][#2] } {#3}
+    \__tblr_prop_gput:nnn { appto } { [#1][#2] } { }
+  }
+
+%% Key "clear": reset settings made earlier for cell #1 #2.
+%% #3: a comma list of key names
+\msg_new:nnn { tabularray } { unknown-clear-target }
+  { The ~ "clear" ~ key ~ does ~ not ~ accept ~ "#1". }
+
+\cs_new_protected:Npn \__tblr_cell_clear:nnn #1 #2 #3
+  {
+    \clist_map_inline:nn {#3}
+      {
+        \str_case:nnF {##1}
+          {
+            { preto } { \__tblr_prop_gput:nnn { preto } { [#1][#2] } { } }
+            { appto } { \__tblr_prop_gput:nnn { appto } { [#1][#2] } { } }
+            { cmd }   { \__tblr_cell_gput:nnnn {#1} {#2} { cmd } { } }
+            { font }  { \__tblr_cell_gput:nnnn {#1} {#2} { font } { } }
+            { mode }  { \__tblr_cell_gput:nnnn {#1} {#2} { mode } { } }
+            { fg }      { \__tblr_cell_gput:nnnn {#1} {#2} { foreground } { } }
+            { fgcolor } { \__tblr_cell_gput:nnnn {#1} {#2} { foreground } { } }
+            { bg }      { \__tblr_cell_gput:nnnn {#1} {#2} { background } { } }
+            { bgcolor } { \__tblr_cell_gput:nnnn {#1} {#2} { background } { } }
+          }
+          { \msg_error:nnn { tabularray } { unknown-clear-target } {##1} }
+      }
+  }
+\cs_generate_variant:Nn \__tblr_cell_clear:nnn { een, nen, enn }
 
 \cs_new_protected:Npn \__tblr_cell_unknown_key:n #1
   {
@@ -2419,6 +2474,8 @@
     cmd       .code:n = \__tblr_column_gput_cell:nn { cmd } {#1},
     wd        .code:n = \__tblr_column_gput:ne { width } { \dim_eval:n {#1} },
     co        .code:n = \__tblr_column_gput:ne { coefficient } {#1},
+    clear     .code:n = \__tblr_clear_for_every_column_cell:n {#1},
+    clear     .value_required:n = true,
     preto     .code:n = \__tblr_preto_text_for_every_column_cell:n {#1},
     appto     .code:n = \__tblr_appto_text_for_every_column_cell:n {#1},
     leftsep   .code:n = \__tblr_column_gput:ne { leftsep } { \dim_eval:n {#1} },
@@ -2468,6 +2525,12 @@
       }
   }
 \cs_generate_variant:Nn \__tblr_column_gput_cell:nn { ne }
+
+\cs_new_protected:Npn \__tblr_clear_for_every_column_cell:n #1
+  {
+    \int_step_inline:nn { \c@rowcount }
+      { \__tblr_cell_clear:nen {##1} { \int_use:N \c@colnum } {#1} }
+  }
 
 \cs_new_protected:Npn \__tblr_preto_text_for_every_column_cell:n #1
   {
@@ -2587,6 +2650,8 @@
     cmd       .code:n = \__tblr_row_gput_cell:nn { cmd } {#1},
     ht        .code:n = \__tblr_row_gput:ne { height } { \dim_eval:n {#1} },
     co        .code:n = \__tblr_row_gput:ne { coefficient } {#1},
+    clear     .code:n = \__tblr_clear_for_every_row_cell:n {#1},
+    clear     .value_required:n = true,
     preto     .code:n = \__tblr_preto_text_for_every_row_cell:n {#1},
     appto     .code:n = \__tblr_appto_text_for_every_row_cell:n {#1},
     abovesep  .code:n = \__tblr_row_gput:ne { abovesep } { \dim_eval:n {#1} },
@@ -2635,6 +2700,12 @@
       }
   }
 \cs_generate_variant:Nn \__tblr_row_gput_cell:nn { ne }
+
+\cs_new_protected:Npn \__tblr_clear_for_every_row_cell:n #1
+  {
+    \int_step_inline:nn { \c@colcount }
+      { \__tblr_cell_clear:enn { \int_use:N \c@rownum } {##1} {#1} }
+  }
 
 \cs_new_protected:Npn \__tblr_preto_text_for_every_row_cell:n #1
   {
@@ -3294,17 +3365,16 @@
     \tl_trim_spaces:N #1
   }
 
-\tl_new:N \l__tblr_trim_temp_tl
+\quark_new:N \q__tblr_trim_end
 
 \cs_new_protected:Npn \__tblr_trim_par_space_tokens:N #1
   {
     \tl_trim_spaces:N #1
     \__tblr_remove_head_par:N #1
-    \tl_set_eq:NN \l__tblr_trim_temp_tl #1
-    \tl_reverse:N \l__tblr_trim_temp_tl
-    \__tblr_remove_head_par:N \l__tblr_trim_temp_tl
-    \tl_reverse:N \l__tblr_trim_temp_tl
-    \tl_set_eq:NN #1 \l__tblr_trim_temp_tl
+    %% remove one \par at the end, see issue #623
+    \tl_put_right:Nn #1 { \q__tblr_trim_end }
+    \tl_remove_once:Nn #1 { \par \q__tblr_trim_end }
+    \tl_remove_once:Nn #1 { \q__tblr_trim_end }
     \tl_trim_spaces:N #1
   }
 
@@ -4200,7 +4270,7 @@
           { \int_eval:n { #2 + \__tblr_data_item:neen { cell } {#1} {#2} { colspan } - 1 } }
           { rightsep }
       }
-    \tl_set:Ne \l__tblr_c_tl { \__tblr_prop_item:ne { text } {[#1][#2]} }
+    \tl_set:Ne \l__tblr_c_tl { \__tblr_cell_content:nn {#1} {#2} }
     %% when the cell text is guarded by a pair of curly braces,
     %% we unbrace it and ignore cmd option of the cell, see issue #90.
     \bool_lazy_and:nnTF
@@ -7727,6 +7797,11 @@
 \cs_new_protected:Npn \__tblr_log_tracing_text:
   {
     \__tblr_prop_log:n { text }
+    \clist_map_inline:nn { preto, appto }
+      {
+        \prop_if_empty:cF { g__tblr_##1_ \int_use:N \gTblrLevelInt _prop }
+          { \__tblr_prop_log:n {##1} }
+      }
   }
 
 \cs_new_protected:Npn \__tblr_log_tracing_command:
@@ -8122,11 +8197,11 @@
       }
     \prgNewFunction \cellGetText { m m }
       {
-        \expWhole { \__tblr_prop_item:nn { text } { [##1][##2] } }
+        \expWhole { \__tblr_cell_content:nn {##1} {##2} }
       }
     \prgNewFunction \cellSetText { m m m }
       {
-        \__tblr_prop_gput:nnn { text } { [##1][##2] } {##3}
+        \__tblr_cell_content_gset:nnn {##1} {##2} {##3}
       }
     \prgNewFunction \cellSetStyle { m m m }
       {
